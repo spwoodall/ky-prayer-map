@@ -147,9 +147,9 @@
     .day.is-today{background:linear-gradient(90deg,transparent 30px,var(--today-halo) 30px);border-radius:0 10px 10px 0}
   }
 
-  .guide{margin:56px 0 0;padding:48px max(28px,calc(50% - 440px)) 40px;background:#f0f1f3;border-radius:18px;scroll-margin-top:16px}
-  .guide::before{content:"";display:block;width:10px;height:10px;margin:0 auto 22px;border-radius:50%;background:var(--today);
-    box-shadow:0 0 0 7px var(--today-halo)}
+  .guide{margin:56px 0 0;padding:0 0 40px;background:#f0f1f3;border-radius:18px;overflow:hidden;scroll-margin-top:16px}
+  .guide-body{padding:0 max(28px,calc(50% - 440px))}
+  .guide .banner{display:block;width:100%;margin:0 0 38px;height:clamp(200px,30vw,340px);object-fit:cover;object-position:50% 8%}
   .guide h2{text-align:center}
   .guide h2::after{margin:14px auto 0}
   .guide .lead{text-align:center}
@@ -174,7 +174,8 @@
   .verses cite{display:flex;align-items:center;gap:12px;margin-top:8px}
   .verses cite::before{content:"";flex:1;height:1px;background:var(--navy);opacity:.6}
   .verses cite::after{content:"";width:22px;height:1px;background:var(--navy);opacity:.6}
-  @media (max-width:600px){ .guide{padding:36px 16px 24px;margin-top:40px} .themes li{flex-direction:column;gap:2px} }
+  @media (max-width:600px){ .guide{padding:0 0 24px;margin-top:40px} .guide-body{padding:0 16px}
+    .guide .banner{margin-bottom:28px} .themes li{flex-direction:column;gap:2px} }
   body.screen .guide-btn,body.screen .week-nav,body.screen .guide{display:none}
   .notice{background:#fff6e0;border:1px solid #f1d58a;color:#6b5200;border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:18px}
   .notice[hidden]{display:none}
@@ -238,6 +239,8 @@
   </div>
 
   <section class="guide" id="how-we-pray" aria-labelledby="guideTitle">
+    <img class="banner" src="assets/praying.jpg" alt="Members of Trinity Hill gathered in a circle of chairs to pray together" width="1400" height="700">
+    <div class="guide-body">
     <h2 id="guideTitle">How we pray</h2>
     <p class="lead">Each day we lift up one county, praying especially for its <b>elected officials</b>,
       its <b>youth and schools</b>, and its <b>churches and leaders</b>.</p>
@@ -262,6 +265,7 @@
         <p>Ask God to raise up men who will build up the wall and stand in the breach before Him.</p></li>
     </ul>
     <p class="back-top"><a href="#top" id="backTop">Back to today <span aria-hidden="true">↑</span></a></p>
+    </div>
   </section>
 
   <footer>Trinity Hill · Boundaries &amp; population: U.S. Census Bureau (2024 estimates). Poverty &amp; income: Census SAIPE 2023. Schools: NCES Common Core of Data 2022. County seats &amp; founding: Wikipedia.</footer>
