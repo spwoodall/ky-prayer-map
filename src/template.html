@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Praying for Kentucky · Trinity Hill</title>
+<style>
+  :root{
+    --ink:#23303a; --muted:#6b7680; --paper:#fbfaf7; --line:#ffffff;
+    --ahead:#e4e0d8; --prayed:#7fa7bd; --prayed-hover:#5f8ea8;
+    --today:#f0b429; --today-edge:#a86f00; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);
+    font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1040px;margin:0 auto;padding:20px 16px 28px}
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;margin-bottom:14px}
+  h1{font:600 clamp(1.5rem,3.4vw,2.2rem)/1.15 Georgia,"Times New Roman",serif;margin:0;letter-spacing:.2px}
+  .sub{color:var(--muted);margin:4px 0 0}
+  .progress{min-width:220px;flex:0 1 300px}
+  .progress .label{font-size:.9rem;color:var(--muted);display:flex;justify-content:space-between}
+  .bar{height:8px;background:var(--ahead);border-radius:99px;overflow:hidden;margin-top:5px}
+  .bar i{display:block;height:100%;background:var(--prayed);width:0;transition:width .6s}
+
+  .today{background:var(--card);border-left:6px solid var(--today);border-radius:10px;
+    padding:14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .today .eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--today-edge);font-weight:700}
+  .today .name{font:600 clamp(1.4rem,3vw,1.9rem)/1.2 Georgia,serif;margin:2px 0 0}
+  .today .note{margin:6px 0 0;white-space:pre-line}
+  .today.empty{border-left-color:var(--ahead)}
+
+  .mapbox{position:relative;background:var(--card);border-radius:10px;padding:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  svg{display:block;width:100%;height:auto}
+  .c{fill:var(--ahead);stroke:var(--line);stroke-width:.9;cursor:pointer;transition:fill .2s}
+  .c:hover,.c:focus{fill:#d3cec4;outline:none}
+  .c.prayed{fill:var(--prayed)}
+  .c.prayed:hover,.c.prayed:focus{fill:var(--prayed-hover)}
+  .c.today{fill:var(--today);stroke:var(--today-edge);stroke-width:1.6;animation:glow 2.4s ease-in-out infinite}
+  .c.sel{stroke:var(--ink);stroke-width:2.2}
+  @keyframes glow{0%,100%{fill:var(--today)}50%{fill:#f7d27a}}
+  @media (prefers-reduced-motion:reduce){.c.today{animation:none}}
+  .state{fill:none;stroke:#9aa4ab;stroke-width:1.2;pointer-events:none}
+  .lbl{font:600 13px -apple-system,Segoe UI,Roboto,sans-serif;fill:var(--ink);text-anchor:middle;
+    pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.88rem;color:var(--muted);margin:10px 4px 0}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+
+  .info{margin-top:10px;min-height:1.5em;font-size:.95rem;padding:0 4px}
+  .info b{font-family:Georgia,serif;font-size:1.05rem}
+
+  .recent{margin-top:18px}
+  .recent h2{font:600 1.1rem Georgia,serif;margin:0 0 6px}
+  .recent ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 14px}
+  .recent li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #ebe7df;padding:4px 0;cursor:pointer}
+  .recent li span:last-child{color:var(--muted);font-size:.88rem;white-space:nowrap}
+  .notice{background:#fff6e0;border:1px solid #f1d58a;color:#6b5200;border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:12px}
+  .notice[hidden]{display:none}
+  footer{color:var(--muted);font-size:.8rem;margin-top:18px}
+  @media (max-width:600px){.lbl{font-size:24px;stroke-width:5px}}
+  body.embed .wrap{padding:8px 4px 12px}
+  body.screen{font-size:22px}
+  body.screen .wrap{max-width:1600px}
+  body.screen .recent,body.screen footer,body.screen .info{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="notice" id="notice" hidden></div>
+  <header>
+    <div>
+      <h1>Praying for Kentucky</h1>
+      <p class="sub">One county a day, until we've prayed for all 120.</p>
+    </div>
+    <div class="progress" aria-live="polite">
+      <div class="label"><span id="countTxt">&nbsp;</span><span id="pctTxt"></span></div>
+      <div class="bar"><i id="barFill"></i></div>
+    </div>
+  </header>
+
+  <section class="today empty" id="todayCard" aria-live="polite">
+    <div class="eyebrow" id="todayEyebrow">Today</div>
+    <div class="name" id="todayName">Loading…</div>
+    <p class="note" id="todayNote" hidden></p>
+  </section>
+
+  <div class="mapbox">
+    <svg id="map" role="img" aria-label="Map of Kentucky counties"></svg>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--today)"></i>Today</span>
+      <span><i class="sw" style="background:var(--prayed)"></i>Prayed for</span>
+      <span><i class="sw" style="background:var(--ahead)"></i>Still ahead</span>
+    </div>
+    <div class="info" id="info">Tap a county to see when we prayed for it.</div>
+  </div>
+
+  <section class="recent" id="recentBox" hidden>
+    <h2>This past week</h2>
+    <ol id="recentList"></ol>
+  </section>
+
+  <footer>Trinity Hill · County boundaries: U.S. Census Bureau.</footer>
+</div>
+
+<script>
+/* ================= SETTINGS: the only part anyone should need to edit =================
+   SHEET_CSV_URL: the Google Sheet's "Publish to web" CSV link
+   (File → Share → Publish to web → choose the tab → Comma-separated values → Publish).
+   The sheet needs three columns with these headers: date | county | note
+   Leave it empty ("") to show sample data.                                              */
+const SHEET_CSV_URL = "";
+/* ===================================================================================== */
+
+const KY = __KY_DATA__;
+
+const params = new URLSearchParams(location.search);
+if (params.has('embed')) document.body.classList.add('embed');
+if (params.has('screen')) document.body.classList.add('screen');
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const norm = s => String(s || '').toLowerCase().replace(/\bcounty\b/g, '').replace(/[^a-z]/g, '');
+const fmtDate = (key, opts) => new Date(key + 'T12:00:00').toLocaleDateString(undefined, opts || { month: 'short', day: 'numeric' });
+
+// "?date=2027-01-05" previews the map as it will look on that day.
+const TODAY = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') || '') ? params.get('date') : ymd(new Date());
+
+const byName = new Map(KY.counties.map(c => [norm(c.name), c]));
+
+/* ---------- data ---------- */
+function sampleCsv() {
+  // Placeholder rows dated around today so the preview always has a "today". Replace via the sheet.
+  const names = ['Fayette', 'Scott', 'Bourbon', 'Clark', 'Madison', 'Jessamine', 'Woodford', 'Franklin', 'Harrison', 'Montgomery'];
+  const base = new Date(TODAY + 'T12:00:00');
+  const rows = names.map((n, i) => {
+    const d = new Date(base); d.setDate(d.getDate() + i - 6);
+    return `${ymd(d)},${n},"Sample note for ${n} County."`;
+  });
+  return 'date,county,note\n' + rows.join('\n');
+}
+
+function parseCsv(text) {
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') q = false;
+      else cell += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim() !== ''));
+}
+
+function parseDate(s) {
+  s = String(s || '').trim();
+  let m;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
+  if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/))) {
+    const y = m[3].length === 2 ? 2000 + +m[3] : +m[3];
+    return `${y}-${pad(+m[1])}-${pad(+m[2])}`;
+  }
+  const d = new Date(s);
+  return isNaN(d) ? null : ymd(d);
+}
+
+function toSchedule(rows) {
+  const head = rows.shift().map(h => h.trim().toLowerCase());
+  const di = head.indexOf('date'), ci = head.indexOf('county'), ni = head.indexOf('note');
+  if (di < 0 || ci < 0) throw new Error('The sheet needs "date" and "county" column headers.');
+  const problems = [], out = [];
+  rows.forEach((r, i) => {
+    const date = parseDate(r[di]), c = byName.get(norm(r[ci]));
+    if (!r[ci] || !r[ci].trim()) return;
+    if (!date) problems.push(`row ${i + 2}: can't read date "${r[di]}"`);
+    else if (!c) problems.push(`row ${i + 2}: no Kentucky county named "${r[ci]}"`);
+    else out.push({ date, county: c, note: ni >= 0 ? (r[ni] || '').trim() : '' });
+  });
+  out.sort((a, b) => a.date.localeCompare(b.date));
+  return { entries: out, problems };
+}
+
+async function loadCsv() {
+  if (!SHEET_CSV_URL) return { text: sampleCsv(), sample: true };
+  const url = SHEET_CSV_URL + (SHEET_CSV_URL.includes('?') ? '&' : '?') + 't=' + Date.now();
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`Couldn't load the sheet (HTTP ${res.status}).`);
+  return { text: await res.text(), sample: false };
+}
+
+/* ---------- map ---------- */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const svg = $('map');
+svg.setAttribute('viewBox', `0 0 ${KY.w} ${KY.h}`);
+const shapes = new Map();
+const gC = document.createElementNS(SVGNS, 'g'), gL = document.createElementNS(SVGNS, 'g');
+KY.counties.forEach(c => {
+  const p = document.createElementNS(SVGNS, 'path');
+  p.setAttribute('d', c.d); p.setAttribute('class', 'c');
+  p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button');
+  p.setAttribute('aria-label', c.name + ' County');
+  const t = document.createElementNS(SVGNS, 'title'); t.textContent = c.name + ' County'; p.appendChild(t);
+  p.addEventListener('click', () => select(c));
+  p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(c); } });
+  gC.appendChild(p); shapes.set(c.fips, p);
+});
+const outline = document.createElementNS(SVGNS, 'path');
+outline.setAttribute('d', KY.state); outline.setAttribute('class', 'state');
+svg.append(gC, outline, gL);
+
+let lastByFips = new Map(), selected = null;
+
+function label(c, text) {
+  const t = document.createElementNS(SVGNS, 'text');
+  t.setAttribute('x', c.cx); t.setAttribute('y', c.cy + 4); t.setAttribute('class', 'lbl');
+  t.textContent = text; gL.appendChild(t);
+}
+
+function select(c) {
+  if (selected) shapes.get(selected.fips).classList.remove('sel');
+  selected = c; shapes.get(c.fips).classList.add('sel');
+  const e = lastByFips.get(c.fips);
+  const info = $('info');
+  if (!e) { info.innerHTML = `<b>${c.name} County</b> is still ahead of us.`; return; }
+  const when = e.date === TODAY ? 'today' : 'on ' + fmtDate(e.date, { weekday: 'long', month: 'long', day: 'numeric' });
+  info.innerHTML = `<b>${c.name} County</b>: we pray${e.date === TODAY ? '' : 'ed'} for it ${when}.` +
+    (e.note ? `<br><span style="white-space:pre-line">${escapeHtml(e.note)}</span>` : '');
+}
+
+function escapeHtml(s) { return s.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+
+function render({ entries, problems }, sample) {
+  const shown = entries.filter(e => e.date <= TODAY);   // future rows stay hidden
+  lastByFips = new Map();
+  shown.forEach(e => lastByFips.set(e.county.fips, e)); // latest date wins if a county repeats
+  const todays = shown.filter(e => e.date === TODAY);
+
+  shapes.forEach(p => p.classList.remove('prayed', 'today'));
+  gL.textContent = '';
+  lastByFips.forEach((e, fips) => shapes.get(fips).classList.add(e.date === TODAY ? 'today' : 'prayed'));
+  todays.forEach(e => label(e.county, e.county.name));
+
+  const done = lastByFips.size;
+  $('countTxt').textContent = `${done} of 120 counties`;
+  $('pctTxt').textContent = Math.round(done / 120 * 100) + '%';
+  $('barFill').style.width = (done / 120 * 100) + '%';
+
+  const card = $('todayCard');
+  if (todays.length) {
+    card.classList.remove('empty');
+    $('todayEyebrow').textContent = 'Today · ' + fmtDate(TODAY, { weekday: 'long', month: 'long', day: 'numeric' });
+    $('todayName').textContent = 'We pray for ' + todays.map(e => e.county.name).join(' & ') + ' County';
+    const notes = todays.map(e => e.note).filter(Boolean).join('\n\n');
+    $('todayNote').textContent = notes; $('todayNote').hidden = !notes;
+  } else {
+    const prev = shown[shown.length - 1];
+    card.classList.add('empty');
+    $('todayEyebrow').textContent = fmtDate(TODAY, { weekday: 'long', month: 'long', day: 'numeric' });
+    $('todayName').textContent = prev ? `Most recently: ${prev.county.name} County` : 'Our prayer journey begins soon';
+    $('todayNote').hidden = true;
+  }
+
+  const recent = shown.filter(e => e.date < TODAY).slice(-7).reverse();
+  $('recentBox').hidden = !recent.length;
+  $('recentList').innerHTML = '';
+  recent.forEach(e => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${e.county.name}</span><span>${fmtDate(e.date, { weekday: 'short', month: 'short', day: 'numeric' })}</span>`;
+    li.addEventListener('click', () => select(e.county));
+    $('recentList').appendChild(li);
+  });
+
+  const msgs = [];
+  if (sample) msgs.push('Showing <b>sample data</b>. Connect the Google Sheet in SETTINGS to go live.');
+  if (problems.length && (sample || params.has('check'))) msgs.push('Sheet problems: ' + problems.map(escapeHtml).join('; '));
+  if (problems.length) console.warn('Prayer map sheet problems:\n' + problems.join('\n'));
+  $('notice').innerHTML = msgs.join('<br>'); $('notice').hidden = !msgs.length;
+  postHeight();
+}
+
+/* Lets the WordPress page size the iframe to fit (see README). */
+function postHeight() {
+  if (window.parent !== window) window.parent.postMessage({ kyPrayerMapHeight: document.documentElement.scrollHeight }, '*');
+}
+window.addEventListener('resize', postHeight);
+
+(async () => {
+  try {
+    const { text, sample } = await loadCsv();
+    render(toSchedule(parseCsv(text)), sample);
+  } catch (err) {
+    $('todayName').textContent = 'The prayer list could not be loaded right now.';
+    $('notice').innerHTML = escapeHtml(err.message); $('notice').hidden = false;
+    console.error(err); postHeight();
+  }
+})();
+</script>
+</body>
+</html>
