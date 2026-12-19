@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Praying for Kentucky, One County at a Time · Trinity Hill</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&family=Poppins:wght@600;700&family=Lora:ital,wght@0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Poppins:wght@600&family=Maven+Pro:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
     /* Trinity Hill navy family + Global Methodist teal for "today" */
-    /* Trinity Hill logo blue #096DB7 + logo black #231F20; warm gold marks today */
-    --navy:#0a5a98; --sky:#c6dbee; --brand:#096db7;
-    --ink:#231f20; --muted:#5d6278; --paper:#ffffff; --line:#ffffff; --rule:#e3e7ee;
-    --ahead:#f2f4f7; --soon:#fcebc4; --soon-edge:#e9c47e; --prayed:#096db7; --prayed-hover:#0a5a98;
-    --today:#f2b33d; --today-edge:#b07b14; --today-text:#8f6208; --today-halo:#fdecc8;
-    --serif:"Lora",Georgia,"Times New Roman",serif;
+    /* trinityhill.org navy #313567 / light blue #A4D0EF / grey #F0F1F3, with the logo blue #096DB7 marking today */
+    --navy:#313567; --sky:#c2d2e0; --brand:#096db7;
+    --ink:#3a3b48; --muted:#575b6b; --paper:#ffffff; --line:#ffffff; --rule:#e3e7ee;
+    --ahead:#f2f4f7; --soon:#d6eaf8; --soon-edge:#a4d0ef; --prayed:#313567; --prayed-hover:#22224d;
+    --today:#096db7; --today-edge:#064f86; --today-text:#096db7; --today-halo:#d3e7f7;
+    --serif:"Maven Pro","Open Sans",sans-serif;   /* trinityhill.org taglines & scripture */
     --head:"Poppins","Montserrat",-apple-system,"Segoe UI",sans-serif;
   }
   *{box-sizing:border-box}
@@ -29,9 +29,9 @@
   .hero .ghost path{fill:#eef0f3;stroke:#e2e5ea;stroke-width:2}
   .hero-text{position:relative;padding:30px 34px;max-width:54%;text-align:center}
   .hero .logo{display:block;height:50px;width:auto;margin:0 auto 20px}
-  .hero .pre,.hero .post{font:700 clamp(1.15rem,2.1vw,1.6rem)/1.15 var(--head);color:var(--ink);margin:0}
-  .hero h1{font:700 clamp(2rem,4.4vw,3.2rem)/1.05 var(--head);color:var(--ink);margin:4px 0 6px;letter-spacing:-.01em}
-  .hero .sub{margin:14px 0 0;color:var(--muted);font-size:.98rem}
+  .hero .pre,.hero .post{font:600 clamp(1.15rem,2.1vw,1.6rem)/1.15 var(--head);color:var(--navy);margin:0}
+  .hero h1{font:600 clamp(2rem,4.4vw,3.3rem)/1.05 var(--head);color:var(--navy);margin:4px 0 6px;letter-spacing:-1.5px}
+  .hero .sub{margin:14px 0 0;color:var(--muted);font:italic 400 1.1rem/1.45 var(--serif)}
   @media (max-width:700px){
     .hero{display:block;min-height:0;border-radius:14px}
     .hero .photo{position:relative;width:100%;height:190px}
@@ -42,7 +42,7 @@
 
   .today{margin:34px 0 4px}
   .today .eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--today-text);font-weight:700}
-  .today .name{font:600 clamp(1.6rem,4vw,2.6rem)/1.15 var(--head);color:var(--ink);margin:4px 0 0}
+  .today .name{font:600 clamp(1.6rem,4vw,2.6rem)/1.15 var(--head);color:var(--navy);letter-spacing:-1px;margin:4px 0 0}
   .today .note{margin:10px 0 0;max-width:62ch;color:#3b4056;white-space:pre-line}
   .today.empty .eyebrow{color:var(--muted)}
 
@@ -64,7 +64,7 @@
   .c.today{fill:var(--today);stroke:var(--today-edge);stroke-width:1.6;animation:glow 2.4s ease-in-out infinite}
   .c.sel{stroke:var(--ink);stroke-width:2.4;filter:drop-shadow(0 2px 3px rgba(20,22,60,.35))}
   .c.prayed.sel{stroke:var(--today)}
-  @keyframes glow{0%,100%{fill:var(--today)}50%{fill:#f9d68c}}
+  @keyframes glow{0%,100%{fill:var(--today)}50%{fill:#5aa3db}}
   @media (prefers-reduced-motion:reduce){.c.today{animation:none}}
   .state{fill:none;stroke:#98a1b6;stroke-width:1.2;pointer-events:none}
   .lbl{font:600 13px var(--head);fill:var(--ink);text-anchor:middle;
@@ -76,7 +76,7 @@
   .sw{width:11px;height:11px;border-radius:50%;display:inline-block}
   .info{min-height:1.5em;font-size:.95rem;color:var(--ink);margin-top:14px}
   .info .hint{color:var(--muted)}
-  .info h3{font:500 1.6rem/1.2 var(--serif);color:var(--navy);margin:0}
+  .info h3{font:600 1.6rem/1.2 var(--head);color:var(--navy);margin:0;letter-spacing:-.5px}
   .info .facts{margin:12px 0 0;max-width:68ch;font-size:1.02rem;color:#3b4056}
   .info .meta{color:var(--muted);margin:2px 0 0}
   .info .when{margin:6px 0 0;font-weight:700;color:var(--today-text)}
@@ -86,7 +86,7 @@
   @media (max-width:600px){ .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px} }
   .stats .v{display:block;font:600 1.25rem/1.2 var(--head);color:var(--ink)}
   .stats .l{font-size:.8rem;color:var(--muted)}
-  .prompts{margin:14px 0 0;padding-left:14px;border-left:2px solid var(--today);color:#3b4056;max-width:70ch;font:italic 400 1.05rem/1.6 var(--serif)}
+  .prompts{margin:14px 0 0;padding-left:14px;border-left:2px solid var(--today);color:var(--muted);max-width:70ch;font:italic 400 1.1rem/1.55 var(--serif)}
   .prompts b{font-style:normal}
   .prompts b{color:var(--ink)}
   .info .cnote{margin:10px 0 0;white-space:pre-line}
@@ -99,7 +99,7 @@
   .recent li span:last-child{color:var(--muted);font-size:.85rem}
   .recent li:hover span:first-child{color:var(--prayed)}
   .guide-btn{display:inline-block;margin-top:12px;font:600 .95rem var(--head);color:var(--today-text);padding:4px 0;cursor:pointer;
-    text-decoration:underline;text-decoration-color:#f3d597;text-decoration-thickness:2px;text-underline-offset:5px}
+    text-decoration:underline;text-decoration-color:#a4d0ef;text-decoration-thickness:2px;text-underline-offset:5px}
   .guide-btn:hover,.guide-btn:focus-visible{text-decoration-color:var(--today-text);outline:none}
 
   .week{margin:26px 0 6px}
@@ -135,7 +135,7 @@
     .day{flex:0 0 30%;scroll-snap-align:start}
   }
 
-  .guide{margin:56px 0 0;padding:52px max(24px,calc(50% - 330px)) 40px;background:#fbf7ef;border-radius:18px;scroll-margin-top:16px}
+  .guide{margin:56px 0 0;padding:52px max(24px,calc(50% - 330px)) 40px;background:#f0f1f3;border-radius:18px;scroll-margin-top:16px}
   .guide::before{content:"";display:block;width:10px;height:10px;margin:0 auto 22px;border-radius:50%;background:var(--today);
     box-shadow:0 0 0 7px var(--today-halo)}
   .guide h2{text-align:center}
@@ -146,20 +146,22 @@
   .back-top a:hover{text-decoration:underline}
   .recent li.theme{cursor:default}
   .recent li.theme span:first-child{font-weight:400;font-style:italic;color:var(--muted)}
-  .guide h2{font:500 1.9rem/1.2 var(--serif);color:var(--navy);margin:0}
+  .guide h2{font:600 2rem/1.2 var(--head);color:var(--navy);margin:0;text-transform:uppercase;letter-spacing:-1px}
   .guide h2::after{content:"";display:block;width:44px;height:3px;border-radius:2px;background:var(--today);margin:14px auto 0}
-  .guide .lead{font:400 1.1rem/1.6 var(--serif);margin:18px 0 0;color:#3b4056}
+  .guide .lead{font:italic 400 1.2rem/1.55 var(--serif);margin:18px 0 0;color:var(--muted)}
   .guide .lead b{font-weight:600;color:var(--ink)}
   .guide h3{font:600 .75rem var(--head);text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin:30px 0 10px}
   .themes{list-style:none;margin:0;padding:0}
-  .themes li{padding:9px 0;border-bottom:1px solid #eceef2;display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+  .themes li{padding:9px 0;border-bottom:1px solid #d9dee6;display:flex;justify-content:space-between;gap:16px;align-items:baseline}
   .themes li:last-child{border-bottom:0}
   .verses{list-style:none;margin:0;padding:0}
   .verses li{margin:0 0 24px}
-  .verses q{display:block;font:italic 400 1.18rem/1.55 var(--serif);color:var(--ink);quotes:"\201C" "\201D"}
+  .verses q{display:block;font:italic 500 1.2rem/1.5 var(--serif);color:var(--navy);quotes:"\201C" "\201D"}
   .verses p{margin:6px 0 0;color:#3b4056}
-  .guide cite{font:600 .72rem var(--head);font-style:normal;text-transform:uppercase;letter-spacing:.1em;color:var(--today-text);white-space:nowrap}
-  .verses cite{display:block;margin-top:6px}
+  .guide cite{font:italic 500 .98rem var(--serif);color:var(--navy);white-space:nowrap}
+  .verses cite{display:flex;align-items:center;gap:12px;margin-top:8px}
+  .verses cite::before{content:"";flex:1;height:1px;background:var(--navy);opacity:.6}
+  .verses cite::after{content:"";width:22px;height:1px;background:var(--navy);opacity:.6}
   @media (max-width:600px){ .guide{padding:40px 18px 28px;margin-top:40px} .themes li{flex-direction:column;gap:2px} }
   body.screen .guide-btn,body.screen .week-nav,body.screen .guide{display:none}
   .notice{background:#fff6e0;border:1px solid #f1d58a;color:#6b5200;border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:18px}
