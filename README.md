@@ -24,7 +24,7 @@ When the Wednesday email arrives, add the next 7 rows (dates + counties + notes)
 Host `index.html` somewhere public (e.g. GitHub Pages), then add a **Custom HTML** block to the page:
 
 ```html
-<iframe id="ky-prayer-map" src="https://YOUR-HOST/index.html?embed"
+<iframe id="ky-prayer-map" src="https://spwoodall.github.io/ky-prayer-map/?embed"
         style="width:100%;border:0;min-height:900px" title="Praying for Kentucky map"></iframe>
 <script>
 window.addEventListener('message', function (e) {

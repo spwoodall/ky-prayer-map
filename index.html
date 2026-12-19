@@ -4,43 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Praying for Kentucky · Trinity Hill</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&family=Poppins:wght@600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#23303a; --muted:#6b7680; --paper:#fbfaf7; --line:#ffffff;
-    --ahead:#e4e0d8; --prayed:#7fa7bd; --prayed-hover:#5f8ea8;
-    --today:#f0b429; --today-edge:#a86f00; --card:#ffffff;
+    /* Trinity Hill navy family + Global Methodist teal for "today" */
+    --navy:#313567; --navy-deep:#22224d; --sky:#c2d2e0;
+    --ink:#22224d; --muted:#5d6278; --paper:#f0f1f3; --line:#ffffff;
+    --ahead:#dfe5ec; --prayed:#444691; --prayed-hover:#313567;
+    --today:#0ccead; --today-edge:#087a67; --today-text:#06705e; --card:#ffffff;
+    --head:"Poppins","Montserrat",-apple-system,"Segoe UI",sans-serif;
   }
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--paper);color:var(--ink);
-    font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+    font:16px/1.5 "Open Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   .wrap{max-width:1040px;margin:0 auto;padding:20px 16px 28px}
-  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;margin-bottom:14px}
-  h1{font:600 clamp(1.5rem,3.4vw,2.2rem)/1.15 Georgia,"Times New Roman",serif;margin:0;letter-spacing:.2px}
-  .sub{color:var(--muted);margin:4px 0 0}
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;margin-bottom:14px;
+    background:var(--navy-deep);color:#fff;border-radius:10px;padding:18px 22px;border-bottom:4px solid var(--today)}
+  h1{font:600 clamp(1.5rem,3.4vw,2.2rem)/1.15 var(--head);margin:0;color:#fff}
+  .sub{color:var(--sky);margin:4px 0 0}
   .progress{min-width:220px;flex:0 1 300px}
-  .progress .label{font-size:.9rem;color:var(--muted);display:flex;justify-content:space-between}
-  .bar{height:8px;background:var(--ahead);border-radius:99px;overflow:hidden;margin-top:5px}
-  .bar i{display:block;height:100%;background:var(--prayed);width:0;transition:width .6s}
+  .progress .label{font-size:.9rem;color:var(--sky);display:flex;justify-content:space-between}
+  .bar{height:8px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;margin-top:5px}
+  .bar i{display:block;height:100%;background:var(--today);width:0;transition:width .6s}
 
   .today{background:var(--card);border-left:6px solid var(--today);border-radius:10px;
     padding:14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-  .today .eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--today-edge);font-weight:700}
-  .today .name{font:600 clamp(1.4rem,3vw,1.9rem)/1.2 Georgia,serif;margin:2px 0 0}
+  .today .eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--today-text);font-weight:700}
+  .today .name{font:600 clamp(1.3rem,3vw,1.8rem)/1.25 var(--head);color:var(--navy);margin:2px 0 0}
   .today .note{margin:6px 0 0;white-space:pre-line}
   .today.empty{border-left-color:var(--ahead)}
 
   .mapbox{position:relative;background:var(--card);border-radius:10px;padding:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
   svg{display:block;width:100%;height:auto}
   .c{fill:var(--ahead);stroke:var(--line);stroke-width:.9;cursor:pointer;transition:fill .2s}
-  .c:hover,.c:focus{fill:#d3cec4;outline:none}
+  .c:hover,.c:focus{fill:var(--sky);outline:none}
   .c.prayed{fill:var(--prayed)}
   .c.prayed:hover,.c.prayed:focus{fill:var(--prayed-hover)}
   .c.today{fill:var(--today);stroke:var(--today-edge);stroke-width:1.6;animation:glow 2.4s ease-in-out infinite}
   .c.sel{stroke:var(--ink);stroke-width:2.2}
-  @keyframes glow{0%,100%{fill:var(--today)}50%{fill:#f7d27a}}
+  @keyframes glow{0%,100%{fill:var(--today)}50%{fill:#7fe6d4}}
   @media (prefers-reduced-motion:reduce){.c.today{animation:none}}
-  .state{fill:none;stroke:#9aa4ab;stroke-width:1.2;pointer-events:none}
-  .lbl{font:600 13px -apple-system,Segoe UI,Roboto,sans-serif;fill:var(--ink);text-anchor:middle;
+  .state{fill:none;stroke:#8f97b0;stroke-width:1.2;pointer-events:none}
+  .lbl{font:600 13px var(--head);fill:var(--ink);text-anchor:middle;
     pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 
   .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.88rem;color:var(--muted);margin:10px 4px 0}
@@ -48,12 +54,12 @@
   .sw{width:14px;height:14px;border-radius:3px;display:inline-block}
 
   .info{margin-top:10px;min-height:1.5em;font-size:.95rem;padding:0 4px}
-  .info b{font-family:Georgia,serif;font-size:1.05rem}
+  .info b{font-family:var(--head);font-weight:600;color:var(--navy)}
 
   .recent{margin-top:18px}
-  .recent h2{font:600 1.1rem Georgia,serif;margin:0 0 6px}
+  .recent h2{font:600 1.1rem var(--head);color:var(--navy);margin:0 0 6px}
   .recent ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 14px}
-  .recent li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #ebe7df;padding:4px 0;cursor:pointer}
+  .recent li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #d6dbe3;padding:4px 0;cursor:pointer}
   .recent li span:last-child{color:var(--muted);font-size:.88rem;white-space:nowrap}
   .notice{background:#fff6e0;border:1px solid #f1d58a;color:#6b5200;border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:12px}
   .notice[hidden]{display:none}
