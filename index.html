@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Praying for Kentucky · Trinity Hill</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&family=Poppins:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&family=Poppins:wght@600&family=Lora:ital,wght@0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <style>
   :root{
     /* Trinity Hill navy family + Global Methodist teal for "today" */
     --navy:#313567; --sky:#c2d2e0;
     --ink:#22224d; --muted:#5d6278; --paper:#ffffff; --line:#ffffff; --rule:#e3e7ee;
-    --ahead:#e3e8ef; --soon:#dcf5ef; --prayed:#444691; --prayed-hover:#313567;
+    --ahead:#f2f4f7; --soon:#c8eee4; --prayed:#444691; --prayed-hover:#313567;
     --today:#0ccead; --today-edge:#087a67; --today-text:#06705e;
+    --serif:"Lora",Georgia,"Times New Roman",serif;
     --head:"Poppins","Montserrat",-apple-system,"Segoe UI",sans-serif;
   }
   *{box-sizing:border-box}
@@ -39,9 +40,10 @@
   @media (min-width:700px){ .progress{position:absolute;top:2%;left:1%;width:30%;margin:0} }
 
   svg{display:block;width:100%;height:auto}
-  .c{fill:var(--ahead);stroke:var(--line);stroke-width:.9;cursor:pointer;transition:fill .2s}
-  .c:hover,.c:focus{fill:var(--sky);outline:none}
-  .c.soon{fill:var(--soon)}
+  .c{fill:var(--ahead);stroke:#d3d8e2;stroke-width:.8;cursor:pointer;transition:fill .2s}
+  .c:hover,.c:focus{fill:#e2e8f1;outline:none}
+  .c.soon{fill:var(--soon);stroke:#8fd5c4}
+  .c.prayed,.c.today{stroke:#fff}
   .c.prayed{fill:var(--prayed)}
   .c.prayed:hover,.c.prayed:focus{fill:var(--prayed-hover)}
   .c.today{fill:var(--today);stroke:var(--today-edge);stroke-width:1.6;animation:glow 2.4s ease-in-out infinite}
@@ -49,7 +51,7 @@
   .c.prayed.sel{stroke:var(--today)}
   @keyframes glow{0%,100%{fill:var(--today)}50%{fill:#7fe6d4}}
   @media (prefers-reduced-motion:reduce){.c.today{animation:none}}
-  .state{fill:none;stroke:#aab1c4;stroke-width:1;pointer-events:none}
+  .state{fill:none;stroke:#98a1b6;stroke-width:1.2;pointer-events:none}
   .lbl{font:600 13px var(--head);fill:var(--ink);text-anchor:middle;
     pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 
@@ -59,7 +61,8 @@
   .sw{width:11px;height:11px;border-radius:50%;display:inline-block}
   .info{min-height:1.5em;font-size:.95rem;color:var(--ink);margin-top:14px}
   .info .hint{color:var(--muted)}
-  .info h3{font:600 1.35rem/1.2 var(--head);color:var(--navy);margin:0}
+  .info h3{font:500 1.6rem/1.2 var(--serif);color:var(--navy);margin:0}
+  .info .facts{margin:12px 0 0;max-width:68ch;font-size:1.02rem;color:#3b4056}
   .info .meta{color:var(--muted);margin:2px 0 0}
   .info .when{margin:6px 0 0;font-weight:700;color:var(--today-text)}
   .info .when.ahead{color:var(--muted);font-weight:400}
@@ -68,7 +71,8 @@
   @media (max-width:600px){ .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px} }
   .stats .v{display:block;font:600 1.25rem/1.2 var(--head);color:var(--ink)}
   .stats .l{font-size:.8rem;color:var(--muted)}
-  .prompts{margin:14px 0 0;padding-left:14px;border-left:2px solid var(--today);color:#3b4056;max-width:70ch}
+  .prompts{margin:14px 0 0;padding-left:14px;border-left:2px solid var(--today);color:#3b4056;max-width:70ch;font:italic 400 1.05rem/1.6 var(--serif)}
+  .prompts b{font-style:normal}
   .prompts b{color:var(--ink)}
   .info .cnote{margin:10px 0 0;white-space:pre-line}
 
@@ -79,9 +83,9 @@
   .recent li span:first-child{font-weight:700;color:var(--ink)}
   .recent li span:last-child{color:var(--muted);font-size:.85rem}
   .recent li:hover span:first-child{color:var(--prayed)}
-  .guide-btn{margin-top:14px;font:600 .9rem var(--head);color:var(--navy);background:#fff;border:1.5px solid var(--sky);
-    border-radius:99px;padding:7px 16px;cursor:pointer}
-  .guide-btn:hover,.guide-btn:focus-visible{border-color:var(--navy);outline:none}
+  .guide-btn{margin-top:12px;font:600 .95rem var(--head);color:var(--today-text);background:none;border:0;padding:4px 0;cursor:pointer;
+    text-decoration:underline;text-decoration-color:#9fe3d4;text-decoration-thickness:2px;text-underline-offset:5px}
+  .guide-btn:hover,.guide-btn:focus-visible{text-decoration-color:var(--today-text);outline:none}
 
   .week{margin:26px 0 6px}
   .week-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -90,40 +94,54 @@
   .week-nav button{width:32px;height:32px;border-radius:50%;border:1px solid var(--rule);background:#fff;color:var(--navy);
     font-size:1.2rem;line-height:1;cursor:pointer}
   .week-nav button:disabled{opacity:.35;cursor:default}
-  .days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-  .day{border-radius:10px;padding:10px 10px 12px;border-top:3px solid var(--rule);background:#f7f8fb;min-width:0}
-  .day .d{display:block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-  .day .n{display:block;font:600 1rem/1.25 var(--head);color:#8a90a3;margin-top:4px;overflow-wrap:anywhere}
-  .day.past{border-top-color:var(--prayed)}
+  .days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+  .day{position:relative;text-align:center;padding:0 4px;min-width:0}
+  .day::before{content:"";position:absolute;top:31px;left:0;right:0;height:2px;background:var(--rule)}
+  .day:first-child::before{left:50%} .day:last-child::before{right:50%}
+  .day.past::before{background:var(--prayed)}
+  .day.is-today::before{background:linear-gradient(90deg,var(--prayed) 50%,var(--rule) 50%)}
+  .day:first-child.is-today::before{background:var(--rule)}
+  .day .d{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);height:18px}
+  .day .dot{position:relative;z-index:1;display:block;width:14px;height:14px;margin:6px auto 10px;border-radius:50%;
+    background:#fff;border:2px solid #c3cad6}
+  .day.past .dot{background:var(--prayed);border-color:var(--prayed)}
+  .day.is-today .dot{width:18px;height:18px;margin:4px auto 8px;background:var(--today);border-color:var(--today);box-shadow:0 0 0 6px #d7f6ef}
+  .day .n{display:block;font:500 1.05rem/1.3 var(--serif);color:#8a90a3;overflow-wrap:anywhere}
   .day.past .n{color:var(--ink)}
-  .day.is-today{background:#e7f8f4;border-top-color:var(--today)}
   .day.is-today .d{color:var(--today-text)}
-  .day.is-today .n{color:var(--ink)}
-  .day.theme .n{font-style:italic;font-weight:400;font-family:inherit}
+  .day.is-today .n{color:var(--ink);font-weight:600}
+  .day.theme .n{font-style:italic;font-weight:400}
   .day.empty .n{color:#c3c8d3}
   .day[data-fips]{cursor:pointer}
-  .day[data-fips]:hover .n{text-decoration:underline;text-decoration-color:var(--sky)}
+  .day[data-fips]:hover .n,.day[data-fips]:focus-visible .n{text-decoration:underline;text-decoration-color:var(--sky);text-underline-offset:4px}
+  .day:focus-visible{outline:none}
   @media (max-width:700px){
-    .days{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
-    .day{flex:0 0 31%;scroll-snap-align:start}
+    .days{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+    .day{flex:0 0 30%;scroll-snap-align:start}
   }
 
-  dialog.guide{position:fixed;margin:0 auto;inset:auto 0 auto 0;width:min(820px,calc(100% - 24px));max-height:calc(100vh - 24px);
-    overflow:auto;border:0;border-radius:14px;padding:26px 28px 18px;box-shadow:0 20px 60px rgba(20,22,60,.28);color:var(--ink)}
+  dialog.guide{position:fixed;margin:0 auto;inset:auto 0 auto 0;width:min(640px,calc(100% - 24px));max-height:calc(100vh - 24px);
+    overflow:auto;border:0;border-radius:16px;padding:40px 44px 30px;box-shadow:0 24px 70px rgba(20,22,60,.25);color:var(--ink);background:#fffdf9}
   dialog.guide::backdrop{background:rgba(20,22,60,.35)}
   dialog.guide .close{position:absolute;top:12px;right:14px;width:34px;height:34px;border-radius:50%;border:0;background:#f0f1f3;
     font-size:1.3rem;line-height:1;cursor:pointer;color:var(--navy)}
   .recent li.theme{cursor:default}
   .recent li.theme span:first-child{font-weight:400;font-style:italic;color:var(--muted)}
-  .guide h2{font:600 1.4rem var(--head);color:var(--navy);margin:0 0 14px}
-  .pray-for{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}
-  .pray-for .k{font-weight:700;margin-right:4px}
-  .chip{background:#e7f8f4;color:var(--today-text);border-radius:99px;padding:3px 12px;font-size:.88rem;font-weight:700}
-  .guides{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:40px}
-  .guides li{break-inside:avoid;margin:0 0 14px;padding-left:14px;border-left:2px solid var(--rule);color:#3b4056}
-  .guides b{color:var(--ink)}
-  .guides q{font-style:italic;color:var(--ink)}
-  .guides cite{display:block;font-style:normal;font-size:.82rem;font-weight:700;color:var(--prayed);margin:2px 0}
+  .guide h2{font:500 1.9rem/1.2 var(--serif);color:var(--navy);margin:0}
+  .guide h2::after{content:"";display:block;width:44px;height:3px;border-radius:2px;background:var(--today);margin:14px 0 0}
+  .guide .lead{font:400 1.1rem/1.6 var(--serif);margin:18px 0 0;color:#3b4056}
+  .guide .lead b{font-weight:600;color:var(--ink)}
+  .guide h3{font:600 .75rem var(--head);text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin:30px 0 10px}
+  .themes{list-style:none;margin:0;padding:0}
+  .themes li{padding:9px 0;border-bottom:1px solid #eceef2;display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+  .themes li:last-child{border-bottom:0}
+  .verses{list-style:none;margin:0;padding:0}
+  .verses li{margin:0 0 24px}
+  .verses q{display:block;font:italic 400 1.18rem/1.55 var(--serif);color:var(--ink);quotes:"\201C" "\201D"}
+  .verses p{margin:6px 0 0;color:#3b4056}
+  .guide cite{font:600 .72rem var(--head);font-style:normal;text-transform:uppercase;letter-spacing:.1em;color:var(--today-text);white-space:nowrap}
+  .verses cite{display:block;margin-top:6px}
+  @media (max-width:600px){ dialog.guide{padding:30px 22px 20px} .themes li{flex-direction:column;gap:2px} }
   body.screen .guide-btn,body.screen .week-nav{display:none}
   .notice{background:#fff6e0;border:1px solid #f1d58a;color:#6b5200;border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:18px}
   .notice[hidden]{display:none}
@@ -171,7 +189,7 @@
       <div class="legend">
         <span><i class="sw" style="background:var(--today)"></i>Today</span>
         <span><i class="sw" style="background:var(--prayed)"></i>Prayed for</span>
-        <span><i class="sw" style="background:var(--soon)"></i>Coming this week</span>
+        <span><i class="sw" style="background:var(--soon);box-shadow:inset 0 0 0 1px #8fd5c4"></i>Coming up</span>
         <span><i class="sw" style="background:var(--ahead);box-shadow:inset 0 0 0 1px #c9d0db"></i>Still ahead</span>
       </div>
     </div>
@@ -181,22 +199,27 @@
   <dialog class="guide" id="guide" aria-labelledby="guideTitle">
     <button type="button" class="close" id="guideClose" aria-label="Close">×</button>
     <h2 id="guideTitle">How we pray</h2>
-    <div class="pray-for"><span class="k">Pray for</span>
-      <span class="chip">Elected officials</span><span class="chip">Youth &amp; schools</span><span class="chip">Churches &amp; leaders</span>
-    </div>
-    <ul class="guides">
-      <li><b>Revival</b><cite>Psalm 85:6</cite></li>
-      <li><b>Repentance that leads to salvation for elected officials</b></li>
-      <li><b>That the Word of God would be proclaimed with boldness</b><cite>Acts 4:29–30</cite></li>
-      <li><b>That the believers would show the love of Christ</b>, so that all would know they belong to Christ<cite>John 13:34–35</cite></li>
-      <li><b>That the believers would all be united in Jesus</b><cite>John 17:21</cite></li>
+    <p class="lead">Each day we lift up one county, praying especially for its <b>elected officials</b>,
+      its <b>youth and schools</b>, and its <b>churches and leaders</b>.</p>
+
+    <h3>We pray for</h3>
+    <ul class="themes">
+      <li><span>Revival</span><cite>Psalm 85:6</cite></li>
+      <li><span>Repentance that leads to salvation for elected officials</span></li>
+      <li><span>The Word of God to be proclaimed with boldness</span><cite>Acts 4:29–30</cite></li>
+      <li><span>Believers to show the love of Christ, so all would know they belong to Him</span><cite>John 13:34–35</cite></li>
+      <li><span>Believers to be united in Jesus</span><cite>John 17:21</cite></li>
+    </ul>
+
+    <h3>Scripture to pray over Kentucky</h3>
+    <ul class="verses">
       <li><q>Where there is no prophetic vision the people cast off restraint…</q><cite>Proverbs 29:18</cite>
-        Pray that God will raise up prophets among the counties of Kentucky.</li>
+        <p>Pray that God will raise up prophets among the counties of Kentucky.</p></li>
       <li><q>Ask of Me and I will make the nations (counties) your heritage, and the ends of the earth (state) your possession.</q><cite>Psalm 2:8</cite></li>
       <li><q>Who rises up for Me against the wicked? Who stands up for Me against evildoers?</q><cite>Psalm 94:16</cite>
-        Ask God to raise up men who will stand up for Him, no matter the cost, in each of these counties.</li>
+        <p>Ask God to raise up men who will stand up for Him, no matter the cost, in each of these counties.</p></li>
       <li><q>And I sought for a man among them who should build up the wall and stand in the breach before Me for the land (county), that I should not destroy it, but I found none.</q><cite>Ezekiel 22:30</cite>
-        Ask God to raise up men who will build up the wall and stand in the breach before Him.</li>
+        <p>Ask God to raise up men who will build up the wall and stand in the breach before Him.</p></li>
     </ul>
   </dialog>
 
@@ -352,15 +375,14 @@ function select(c, quiet) {
     : e.date === TODAY ? '<p class="when">We pray for this county today.</p>'
     : `<p class="when">We prayed for this county on ${longDate(e.date)}.</p>`;
   const meta = [f.seat && `County seat: ${escapeHtml(f.seat)}`, f.est && `Founded ${f.est}`, f.area && `${num(f.area)}&nbsp;sq&nbsp;mi`].filter(Boolean).join(' · ');
-  const stats = [
-    f.pop && [num(f.pop), 'people'],
-    f.schools && [num(f.schools), `public schools${f.students ? ` · ${num(f.students)} students` : ''}`],
-    f.poverty != null && [f.poverty + '%', `in poverty${f.childPoverty != null ? ` (children: ${f.childPoverty}%)` : ''}`],
-    f.income && ['$' + num(f.income), 'median household income'],
-  ].filter(Boolean).map(([v, l]) => `<li><span class="v">${v}</span><span class="l">${l}</span></li>`).join('');
+  const sentences = [
+    f.pop && `About ${num(Math.round(f.pop / 100) * 100)} people call ${c.name} County home.`,
+    f.schools && `${num(f.schools)} public schools serve ${f.students ? num(f.students) + ' ' : ''}students.`,
+    f.poverty != null && `${f.poverty}% of residents live in poverty${f.childPoverty != null ? `, including ${f.childPoverty}% of children` : ''}.`,
+  ].filter(Boolean).join(' ');
   const place = f.seat ? `${escapeHtml(f.seat)} and ${c.name} County` : `${c.name} County`;
   $('info').innerHTML = `<h3>${c.name} County</h3>` + (meta ? `<p class="meta">${meta}</p>` : '') + when +
-    (stats ? `<ul class="stats">${stats}</ul>` : '') +
+    (sentences ? `<p class="facts">${sentences}</p>` : '') +
     `<div class="prompts"><b>Pray for</b> the County Judge/Executive and fiscal court, the sheriff and first responders,
       the school superintendent${f.schools ? ` and the teachers and students of its ${num(f.schools)} public schools` : ''},
       and the pastors and churches of ${place}.</div>` +
@@ -388,7 +410,7 @@ function render({ entries, problems }, src) {
 
   allEntries = entries;
   upcomingByFips = new Map();
-  const weekEnd = addDays(weekStart(TODAY), 6);
+  const weekEnd = addDays(TODAY, 6);   // "coming up" = the next six days
   entries.filter(e => e.county && e.date > TODAY).forEach(e => { if (!upcomingByFips.has(e.county.fips)) upcomingByFips.set(e.county.fips, e); });
   shapes.forEach(p => p.classList.remove('prayed', 'today', 'soon'));
   upcomingByFips.forEach((e, fips) => { if (e.date <= weekEnd && !lastByFips.has(fips)) shapes.get(fips).classList.add('soon'); });
@@ -459,7 +481,7 @@ function renderWeek() {
     const li = document.createElement('li');
     li.className = 'day ' + (key < TODAY ? 'past' : key === TODAY ? 'is-today' : 'ahead') + (c ? '' : theme ? ' theme' : ' empty');
     const name = c ? c.county.name : theme ? splitTheme(theme.note)[0] : '—';
-    li.innerHTML = `<span class="d">${fmtDate(key, { weekday: 'short' })} ${+key.slice(8)}</span><span class="n">${escapeHtml(name)}</span>`;
+    li.innerHTML = `<span class="d">${fmtDate(key, { weekday: 'short' })} ${+key.slice(8)}</span><span class="dot"></span><span class="n">${escapeHtml(name)}</span>`;
     if (c) {
       li.dataset.fips = c.county.fips; li.tabIndex = 0; li.setAttribute('role', 'button');
       li.setAttribute('aria-label', `${longDate(key)}: ${c.county.name} County`);
