@@ -44,7 +44,8 @@
   .c.prayed{fill:var(--prayed)}
   .c.prayed:hover,.c.prayed:focus{fill:var(--prayed-hover)}
   .c.today{fill:var(--today);stroke:var(--today-edge);stroke-width:1.6;animation:glow 2.4s ease-in-out infinite}
-  .c.sel{stroke:var(--ink);stroke-width:2.2}
+  .c.sel{stroke:var(--ink);stroke-width:2.4;filter:drop-shadow(0 2px 3px rgba(20,22,60,.35))}
+  .c.prayed.sel{stroke:var(--today)}
   @keyframes glow{0%,100%{fill:var(--today)}50%{fill:#7fe6d4}}
   @media (prefers-reduced-motion:reduce){.c.today{animation:none}}
   .state{fill:none;stroke:#aab1c4;stroke-width:1;pointer-events:none}
@@ -55,8 +56,20 @@
   .legend{display:flex;flex-wrap:wrap;gap:6px 18px}
   .legend span{display:inline-flex;align-items:center;gap:6px}
   .sw{width:11px;height:11px;border-radius:50%;display:inline-block}
-  .info{min-height:1.5em;font-size:.95rem;color:var(--ink);margin-top:10px}
-  .info b{font-family:var(--head);font-weight:600;color:var(--navy)}
+  .info{min-height:1.5em;font-size:.95rem;color:var(--ink);margin-top:14px}
+  .info .hint{color:var(--muted)}
+  .info h3{font:600 1.35rem/1.2 var(--head);color:var(--navy);margin:0}
+  .info .meta{color:var(--muted);margin:2px 0 0}
+  .info .when{margin:6px 0 0;font-weight:700;color:var(--today-text)}
+  .info .when.ahead{color:var(--muted);font-weight:400}
+  .stats{display:flex;flex-wrap:wrap;gap:12px 34px;margin:14px 0 0;padding:0;list-style:none}
+  .stats li{min-width:120px}
+  @media (max-width:600px){ .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px} }
+  .stats .v{display:block;font:600 1.25rem/1.2 var(--head);color:var(--ink)}
+  .stats .l{font-size:.8rem;color:var(--muted)}
+  .prompts{margin:14px 0 0;padding-left:14px;border-left:2px solid var(--today);color:#3b4056;max-width:70ch}
+  .prompts b{color:var(--ink)}
+  .info .cnote{margin:10px 0 0;white-space:pre-line}
 
   .recent{margin-top:28px;padding-top:20px;border-top:1px solid var(--rule)}
   .recent h2{font:600 .78rem var(--head);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 10px}
@@ -115,7 +128,7 @@
         <span><i class="sw" style="background:var(--ahead);box-shadow:inset 0 0 0 1px #c9d0db"></i>Still ahead</span>
       </div>
     </div>
-    <div class="info" id="info">Tap a county to see when we prayed for it.</div>
+    <div class="info" id="info"><span class="hint">Tap any county to learn about it and how to pray for it.</span></div>
   </div>
 
   <section class="guide" id="guide">
@@ -144,7 +157,7 @@
     <ol id="recentList"></ol>
   </section>
 
-  <footer>Trinity Hill · County boundaries: U.S. Census Bureau.</footer>
+  <footer>Trinity Hill · Boundaries &amp; population: U.S. Census Bureau (2024 estimates). Poverty &amp; income: Census SAIPE 2023. Schools: NCES Common Core of Data 2022. County seats &amp; founding: Wikipedia.</footer>
 </div>
 
 <script>
@@ -157,6 +170,7 @@ const SHEET_CSV_URL = "";
 /* ===================================================================================== */
 
 const KY = __KY_DATA__;
+const FACTS = __FACTS__;   // per-county facts, built by src/facts.py (sources in README)
 
 const params = new URLSearchParams(location.search);
 if (params.has('embed')) document.body.classList.add('embed');
@@ -284,15 +298,31 @@ function label(c, text) {
   t.textContent = text; gL.appendChild(t);
 }
 
-function select(c) {
+const num = n => n.toLocaleString('en-US');
+function raise(c) { gC.appendChild(shapes.get(c.fips)); }   // last drawn = on top, so the outline isn't covered
+
+function select(c, quiet) {
   if (selected) shapes.get(selected.fips).classList.remove('sel');
-  selected = c; shapes.get(c.fips).classList.add('sel');
-  const e = lastByFips.get(c.fips);
-  const info = $('info');
-  if (!e) { info.innerHTML = `<b>${c.name} County</b> is still ahead of us.`; return; }
-  const when = e.date === TODAY ? 'today' : 'on ' + fmtDate(e.date, { weekday: 'long', month: 'long', day: 'numeric' });
-  info.innerHTML = `<b>${c.name} County</b>: we pray${e.date === TODAY ? '' : 'ed'} for it ${when}.` +
-    (e.note ? `<br><span style="white-space:pre-line">${escapeHtml(e.note)}</span>` : '');
+  selected = c; shapes.get(c.fips).classList.add('sel'); raise(c);
+  const e = lastByFips.get(c.fips), f = FACTS[c.fips] || {};
+  const when = !e ? '<p class="when ahead">Still ahead of us.</p>'
+    : e.date === TODAY ? '<p class="when">We pray for this county today.</p>'
+    : `<p class="when">We prayed for this county on ${longDate(e.date)}.</p>`;
+  const meta = [f.seat && `County seat: ${escapeHtml(f.seat)}`, f.est && `Founded ${f.est}`, f.area && `${num(f.area)}&nbsp;sq&nbsp;mi`].filter(Boolean).join(' · ');
+  const stats = [
+    f.pop && [num(f.pop), 'people'],
+    f.schools && [num(f.schools), `public schools${f.students ? ` · ${num(f.students)} students` : ''}`],
+    f.poverty != null && [f.poverty + '%', `in poverty${f.childPoverty != null ? ` (children: ${f.childPoverty}%)` : ''}`],
+    f.income && ['$' + num(f.income), 'median household income'],
+  ].filter(Boolean).map(([v, l]) => `<li><span class="v">${v}</span><span class="l">${l}</span></li>`).join('');
+  const place = f.seat ? `${escapeHtml(f.seat)} and ${c.name} County` : `${c.name} County`;
+  $('info').innerHTML = `<h3>${c.name} County</h3>` + (meta ? `<p class="meta">${meta}</p>` : '') + when +
+    (stats ? `<ul class="stats">${stats}</ul>` : '') +
+    `<div class="prompts"><b>Pray for</b> the County Judge/Executive and fiscal court, the sheriff and first responders,
+      the school superintendent${f.schools ? ` and the teachers and students of its ${num(f.schools)} public schools` : ''},
+      and the pastors and churches of ${place}.</div>` +
+    (e && e.note ? `<p class="cnote">${escapeHtml(e.note)}</p>` : '');
+  if (!quiet) postHeight();
 }
 
 function escapeHtml(s) { return s.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
@@ -316,7 +346,8 @@ function render({ entries, problems }, src) {
   shapes.forEach(p => p.classList.remove('prayed', 'today'));
   gL.textContent = '';
   lastByFips.forEach((e, fips) => shapes.get(fips).classList.add(e.date === TODAY ? 'today' : 'prayed'));
-  todayCounties.forEach(e => label(e.county, e.county.name));
+  todayCounties.forEach(e => { label(e.county, e.county.name); raise(e.county); });
+  if (todayCounties.length) select(todayCounties[0].county, true);
 
   const done = lastByFips.size;
   $('countTxt').innerHTML = `<b>${done}</b> of 120 counties`;
