@@ -11,7 +11,7 @@
     /* Trinity Hill navy family + Global Methodist teal for "today" */
     --navy:#313567; --sky:#c2d2e0;
     --ink:#22224d; --muted:#5d6278; --paper:#ffffff; --line:#ffffff; --rule:#e3e7ee;
-    --ahead:#e3e8ef; --prayed:#444691; --prayed-hover:#313567;
+    --ahead:#e3e8ef; --soon:#bfeee4; --prayed:#444691; --prayed-hover:#313567;
     --today:#0ccead; --today-edge:#087a67; --today-text:#06705e;
     --head:"Poppins","Montserrat",-apple-system,"Segoe UI",sans-serif;
   }
@@ -41,6 +41,7 @@
   svg{display:block;width:100%;height:auto}
   .c{fill:var(--ahead);stroke:var(--line);stroke-width:.9;cursor:pointer;transition:fill .2s}
   .c:hover,.c:focus{fill:var(--sky);outline:none}
+  .c.soon{fill:var(--soon)}
   .c.prayed{fill:var(--prayed)}
   .c.prayed:hover,.c.prayed:focus{fill:var(--prayed-hover)}
   .c.today{fill:var(--today);stroke:var(--today-edge);stroke-width:1.6;animation:glow 2.4s ease-in-out infinite}
@@ -78,10 +79,43 @@
   .recent li span:first-child{font-weight:700;color:var(--ink)}
   .recent li span:last-child{color:var(--muted);font-size:.85rem}
   .recent li:hover span:first-child{color:var(--prayed)}
+  .guide-btn{margin-top:14px;font:600 .9rem var(--head);color:var(--navy);background:#fff;border:1.5px solid var(--sky);
+    border-radius:99px;padding:7px 16px;cursor:pointer}
+  .guide-btn:hover,.guide-btn:focus-visible{border-color:var(--navy);outline:none}
+
+  .week{margin:26px 0 6px}
+  .week-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .week h2{font:600 .78rem var(--head);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0}
+  .week-nav{display:flex;gap:6px}
+  .week-nav button{width:32px;height:32px;border-radius:50%;border:1px solid var(--rule);background:#fff;color:var(--navy);
+    font-size:1.2rem;line-height:1;cursor:pointer}
+  .week-nav button:disabled{opacity:.35;cursor:default}
+  .days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+  .day{border-radius:10px;padding:10px 10px 12px;border-top:3px solid var(--rule);background:#f7f8fb;min-width:0}
+  .day .d{display:block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .day .n{display:block;font:600 1rem/1.25 var(--head);color:#8a90a3;margin-top:4px;overflow-wrap:anywhere}
+  .day.past{border-top-color:var(--prayed)}
+  .day.past .n{color:var(--ink)}
+  .day.is-today{background:#e7f8f4;border-top-color:var(--today)}
+  .day.is-today .d{color:var(--today-text)}
+  .day.is-today .n{color:var(--ink)}
+  .day.theme .n{font-style:italic;font-weight:400;font-family:inherit}
+  .day.empty .n{color:#c3c8d3}
+  .day[data-fips]{cursor:pointer}
+  .day[data-fips]:hover .n{text-decoration:underline;text-decoration-color:var(--sky)}
+  @media (max-width:700px){
+    .days{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+    .day{flex:0 0 31%;scroll-snap-align:start}
+  }
+
+  dialog.guide{position:fixed;margin:0 auto;inset:auto 0 auto 0;width:min(820px,calc(100% - 24px));max-height:calc(100vh - 24px);
+    overflow:auto;border:0;border-radius:14px;padding:26px 28px 18px;box-shadow:0 20px 60px rgba(20,22,60,.28);color:var(--ink)}
+  dialog.guide::backdrop{background:rgba(20,22,60,.35)}
+  dialog.guide .close{position:absolute;top:12px;right:14px;width:34px;height:34px;border-radius:50%;border:0;background:#f0f1f3;
+    font-size:1.3rem;line-height:1;cursor:pointer;color:var(--navy)}
   .recent li.theme{cursor:default}
   .recent li.theme span:first-child{font-weight:400;font-style:italic;color:var(--muted)}
-  .guide{margin-top:28px;padding-top:20px;border-top:1px solid var(--rule)}
-  .guide h2{font:600 .78rem var(--head);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 12px}
+  .guide h2{font:600 1.4rem var(--head);color:var(--navy);margin:0 0 14px}
   .pray-for{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}
   .pray-for .k{font-weight:700;margin-right:4px}
   .chip{background:#e7f8f4;color:var(--today-text);border-radius:99px;padding:3px 12px;font-size:.88rem;font-weight:700}
@@ -90,7 +124,7 @@
   .guides b{color:var(--ink)}
   .guides q{font-style:italic;color:var(--ink)}
   .guides cite{display:block;font-style:normal;font-size:.82rem;font-weight:700;color:var(--prayed);margin:2px 0}
-  body.screen .guide{display:none}
+  body.screen .guide-btn,body.screen .week-nav{display:none}
   .notice{background:#fff6e0;border:1px solid #f1d58a;color:#6b5200;border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:18px}
   .notice[hidden]{display:none}
   footer{color:#8a90a3;font-size:.78rem;margin-top:24px}
@@ -113,6 +147,18 @@
     <div class="eyebrow" id="todayEyebrow">Today</div>
     <div class="name" id="todayName">Loading…</div>
     <p class="note" id="todayNote" hidden></p>
+    <button type="button" class="guide-btn" id="guideBtn" aria-haspopup="dialog">How we pray <span aria-hidden="true">→</span></button>
+  </section>
+
+  <section class="week" id="weekBox" hidden aria-label="Week at a glance">
+    <div class="week-head">
+      <h2 id="weekTitle">This week</h2>
+      <div class="week-nav">
+        <button type="button" id="weekPrev" aria-label="Previous week">‹</button>
+        <button type="button" id="weekNext" aria-label="Next week">›</button>
+      </div>
+    </div>
+    <ol class="days" id="weekDays"></ol>
   </section>
 
   <div class="mapbox">
@@ -125,14 +171,16 @@
       <div class="legend">
         <span><i class="sw" style="background:var(--today)"></i>Today</span>
         <span><i class="sw" style="background:var(--prayed)"></i>Prayed for</span>
+        <span><i class="sw" style="background:var(--soon)"></i>Coming this week</span>
         <span><i class="sw" style="background:var(--ahead);box-shadow:inset 0 0 0 1px #c9d0db"></i>Still ahead</span>
       </div>
     </div>
     <div class="info" id="info"><span class="hint">Tap any county to learn about it and how to pray for it.</span></div>
   </div>
 
-  <section class="guide" id="guide">
-    <h2>How we pray</h2>
+  <dialog class="guide" id="guide" aria-labelledby="guideTitle">
+    <button type="button" class="close" id="guideClose" aria-label="Close">×</button>
+    <h2 id="guideTitle">How we pray</h2>
     <div class="pray-for"><span class="k">Pray for</span>
       <span class="chip">Elected officials</span><span class="chip">Youth &amp; schools</span><span class="chip">Churches &amp; leaders</span>
     </div>
@@ -150,12 +198,7 @@
       <li><q>And I sought for a man among them who should build up the wall and stand in the breach before Me for the land (county), that I should not destroy it, but I found none.</q><cite>Ezekiel 22:30</cite>
         Ask God to raise up men who will build up the wall and stand in the breach before Him.</li>
     </ul>
-  </section>
-
-  <section class="recent" id="recentBox" hidden>
-    <h2>Recently</h2>
-    <ol id="recentList"></ol>
-  </section>
+  </dialog>
 
   <footer>Trinity Hill · Boundaries &amp; population: U.S. Census Bureau (2024 estimates). Poverty &amp; income: Census SAIPE 2023. Schools: NCES Common Core of Data 2022. County seats &amp; founding: Wikipedia.</footer>
 </div>
@@ -290,7 +333,7 @@ const outline = document.createElementNS(SVGNS, 'path');
 outline.setAttribute('d', KY.state); outline.setAttribute('class', 'state');
 svg.append(gC, outline, gL);
 
-let lastByFips = new Map(), selected = null;
+let lastByFips = new Map(), upcomingByFips = new Map(), selected = null, allEntries = [], viewWeek = null;
 
 function label(c, text) {
   const t = document.createElementNS(SVGNS, 'text');
@@ -304,8 +347,8 @@ function raise(c) { gC.appendChild(shapes.get(c.fips)); }   // last drawn = on t
 function select(c, quiet) {
   if (selected) shapes.get(selected.fips).classList.remove('sel');
   selected = c; shapes.get(c.fips).classList.add('sel'); raise(c);
-  const e = lastByFips.get(c.fips), f = FACTS[c.fips] || {};
-  const when = !e ? '<p class="when ahead">Still ahead of us.</p>'
+  const e = lastByFips.get(c.fips), f = FACTS[c.fips] || {}, soon = upcomingByFips.get(c.fips);
+  const when = !e ? (soon ? `<p class="when ahead">Coming up on ${longDate(soon.date)}.</p>` : '<p class="when ahead">Still ahead of us.</p>')
     : e.date === TODAY ? '<p class="when">We pray for this county today.</p>'
     : `<p class="when">We prayed for this county on ${longDate(e.date)}.</p>`;
   const meta = [f.seat && `County seat: ${escapeHtml(f.seat)}`, f.est && `Founded ${f.est}`, f.area && `${num(f.area)}&nbsp;sq&nbsp;mi`].filter(Boolean).join(' · ');
@@ -343,7 +386,12 @@ function render({ entries, problems }, src) {
   const todays = shown.filter(e => e.date === TODAY);
   const todayCounties = todays.filter(e => e.county), todayThemes = todays.filter(e => !e.county);
 
-  shapes.forEach(p => p.classList.remove('prayed', 'today'));
+  allEntries = entries;
+  upcomingByFips = new Map();
+  const weekEnd = addDays(weekStart(TODAY), 6);
+  entries.filter(e => e.county && e.date > TODAY).forEach(e => { if (!upcomingByFips.has(e.county.fips)) upcomingByFips.set(e.county.fips, e); });
+  shapes.forEach(p => p.classList.remove('prayed', 'today', 'soon'));
+  upcomingByFips.forEach((e, fips) => { if (e.date <= weekEnd && !lastByFips.has(fips)) shapes.get(fips).classList.add('soon'); });
   gL.textContent = '';
   lastByFips.forEach((e, fips) => shapes.get(fips).classList.add(e.date === TODAY ? 'today' : 'prayed'));
   todayCounties.forEach(e => { label(e.county, e.county.name); raise(e.county); });
@@ -378,17 +426,8 @@ function render({ entries, problems }, src) {
   }
   $('todayNote').textContent = notes.join('\n\n'); $('todayNote').hidden = !notes.length;
 
-  const recent = shown.filter(e => e.date < TODAY).slice(-7).reverse();
-  $('recentBox').hidden = !recent.length;
-  $('recentList').innerHTML = '';
-  recent.forEach(e => {
-    const li = document.createElement('li');
-    const name = e.county ? e.county.name : splitTheme(e.note)[0];
-    li.innerHTML = `<span>${escapeHtml(name)}</span><span>${shortDate(e.date)}</span>`;
-    if (e.county) li.addEventListener('click', () => select(e.county));
-    else li.classList.add('theme');
-    $('recentList').appendChild(li);
-  });
+  viewWeek = weekStart(TODAY);
+  renderWeek();
 
   const msgs = [];
   if (src.failed) msgs.push("Couldn't reach the Google Sheet just now, so this is the built-in list.");
@@ -397,6 +436,57 @@ function render({ entries, problems }, src) {
   $('notice').innerHTML = msgs.join('<br>'); $('notice').hidden = !msgs.length;
   postHeight();
 }
+
+/* ---------- week at a glance (Sunday–Saturday, like Gary's sheet) ---------- */
+function addDays(key, n) { const d = new Date(key + 'T12:00:00'); d.setDate(d.getDate() + n); return ymd(d); }
+function weekStart(key) { const d = new Date(key + 'T12:00:00'); return addDays(key, -d.getDay()); }
+
+function renderWeek() {
+  const byDate = new Map();
+  allEntries.forEach(e => { if (!byDate.has(e.date)) byDate.set(e.date, []); byDate.get(e.date).push(e); });
+  if (!allEntries.length) { $('weekBox').hidden = true; return; }
+  const first = weekStart(allEntries[0].date), last = weekStart(allEntries[allEntries.length - 1].date);
+  const thisWeek = weekStart(TODAY);
+  const end = addDays(viewWeek, 6);
+  const range = fmtDate(viewWeek, { month: 'short', day: 'numeric' }) + ' – ' + fmtDate(end, { month: 'short', day: 'numeric' });
+  $('weekTitle').textContent = (viewWeek === thisWeek ? 'This week' : viewWeek < thisWeek ? 'Earlier' : 'Coming up') + ' · ' + range;
+  $('weekPrev').disabled = viewWeek <= first;
+  $('weekNext').disabled = viewWeek >= (last > thisWeek ? last : thisWeek);
+  const ol = $('weekDays'); ol.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const key = addDays(viewWeek, i), rows = byDate.get(key) || [];
+    const c = rows.find(r => r.county), theme = rows.find(r => !r.county);
+    const li = document.createElement('li');
+    li.className = 'day ' + (key < TODAY ? 'past' : key === TODAY ? 'is-today' : 'ahead') + (c ? '' : theme ? ' theme' : ' empty');
+    const name = c ? c.county.name : theme ? splitTheme(theme.note)[0] : '—';
+    li.innerHTML = `<span class="d">${fmtDate(key, { weekday: 'short' })} ${+key.slice(8)}</span><span class="n">${escapeHtml(name)}</span>`;
+    if (c) {
+      li.dataset.fips = c.county.fips; li.tabIndex = 0; li.setAttribute('role', 'button');
+      li.setAttribute('aria-label', `${longDate(key)}: ${c.county.name} County`);
+      const go = () => select(c.county);
+      li.addEventListener('click', go);
+      li.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+    }
+    ol.appendChild(li);
+  }
+  $('weekBox').hidden = false;
+  if (viewWeek === thisWeek) { const t = ol.querySelector('.is-today'); if (t && ol.scrollWidth > ol.clientWidth) { const lead = t.previousElementSibling || t; ol.scrollLeft = lead.offsetLeft - ol.offsetLeft; } }
+  postHeight();
+}
+$('weekPrev').addEventListener('click', () => { viewWeek = addDays(viewWeek, -7); renderWeek(); });
+$('weekNext').addEventListener('click', () => { viewWeek = addDays(viewWeek, 7); renderWeek(); });
+
+/* "How we pray" dialog. Opened next to its button: inside the WordPress iframe the frame is as tall as
+   the page, so a vertically-centred dialog could open off-screen. */
+const guide = $('guide');
+$('guideBtn').addEventListener('click', () => {
+  const top = Math.max(12, $('guideBtn').getBoundingClientRect().top - 40);
+  guide.style.top = top + 'px';
+  guide.style.maxHeight = `calc(100vh - ${top + 12}px)`;
+  guide.showModal();
+});
+$('guideClose').addEventListener('click', () => guide.close());
+guide.addEventListener('click', e => { if (e.target === guide) guide.close(); });   // click the backdrop to close
 
 /* Lets the WordPress page size the iframe to fit (see README). */
 function postHeight() {
