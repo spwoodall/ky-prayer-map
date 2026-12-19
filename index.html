@@ -182,7 +182,14 @@
   body.screen .guide-btn,body.screen .week-nav,body.screen .guide{display:none}
   .notice{background:#fff6e0;border:1px solid #f1d58a;color:#6b5200;border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:18px}
   .notice[hidden]{display:none}
-  footer{color:#8a90a3;font-size:.78rem;margin-top:24px}
+  footer{color:#8a90a3;font-size:.78rem;margin-top:40px;text-align:center}
+  footer p{margin:10px 0 0}
+  .foot-mark{display:inline-flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--navy);font:600 .9rem var(--head)}
+  .foot-mark img{width:48px;height:48px;transition:transform .2s}
+  .foot-mark:hover img,.foot-mark:focus-visible img{transform:scale(1.08)}
+  .foot-mark:hover span{text-decoration:underline}
+  .logo-link{display:inline-block;border-radius:8px}
+  .logo-link:hover .logo{opacity:.85}
   @media (max-width:600px){.lbl{font-size:24px;stroke-width:5px}}
   body.embed .wrap{padding:8px 4px 12px}
   body.screen{font-size:22px}
@@ -198,7 +205,7 @@
     <div class="fade"></div>
     <svg class="ghost" id="ghost" aria-hidden="true"></svg>
     <div class="hero-text">
-      <img class="logo" src="assets/th-logo.png" alt="Trinity Hill Methodist Church" width="520" height="237">
+      <a class="logo-link" href="https://trinityhill.org/" target="_top" title="Visit trinityhill.org"><img class="logo" src="assets/th-logo.png" alt="Trinity Hill Methodist Church" width="520" height="237"></a>
       <p class="pre">Praying for the</p>
       <h1>State of Kentucky,</h1>
       <p class="post">One County at a Time</p>
@@ -271,7 +278,10 @@
     </div>
   </section>
 
-  <footer>Trinity Hill · Boundaries &amp; population: U.S. Census Bureau (2024 estimates). Poverty &amp; income: Census SAIPE 2023. Schools: NCES Common Core of Data 2022. County seats &amp; founding: Wikipedia.</footer>
+  <footer>
+    <a class="foot-mark" href="https://trinityhill.org/" target="_top" title="Visit trinityhill.org"><img src="assets/favicon.svg" alt="" width="48" height="48"><span>Trinity Hill Methodist Church</span></a>
+    <p>Boundaries &amp; population: U.S. Census Bureau (2024 estimates). Poverty &amp; income: Census SAIPE 2023. Schools: NCES Common Core of Data 2022. County seats &amp; founding: Wikipedia.</p>
+  </footer>
 </div>
 
 <script>
