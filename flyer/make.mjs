@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'fs';
 import pw from '/Users/stephenwoodall/payhoa/ui/node_modules/playwright/index.js';
 const here = new URL('.', import.meta.url).pathname;
 const KY = JSON.parse(readFileSync(here + '../src/ky.json', 'utf8'));
+const qr = readFileSync(here + 'qr-pray.svg', 'utf8').replace(/<\?xml[^>]*>/, '');
 const counties = KY.counties.map(c => `<path d="${c.d}"/>`).join('');
 
 const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Praying for Kentucky flyer</title>
@@ -34,6 +35,9 @@ const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>
   .qr{width:2.15in;text-align:center;flex:none}
   .qr .box{width:2.15in;height:2.15in;border:2px dashed #a4d0ef;border-radius:.12in;display:grid;place-items:center;
     color:#9aa3b5;font:600 10pt Poppins,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:#fafcfe}
+  .qr .code{width:2.15in;height:2.15in;border:2px solid #a4d0ef;border-radius:.12in;padding:.06in;background:#fff}
+  .qr .code svg{display:block;width:100%;height:100%}
+  .qr .url{margin-top:.02in !important;font:600 11pt Poppins,sans-serif !important;font-style:normal !important}
   .qr p{margin:.1in 0 0;font:italic 500 12pt/1.35 "Maven Pro",sans-serif;color:#313567}
   .verse{position:absolute;top:9.55in;left:1in;right:1in;text-align:center;font:italic 500 12.5pt/1.45 "Maven Pro",sans-serif;color:#313567}
   .verse cite{display:block;font-size:10.5pt;color:#575b6b;margin-top:.04in}
@@ -58,7 +62,7 @@ const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>
       <p>Each day Trinity Hill lifts up one Kentucky county. Scan the code to see today's county, the week ahead, and a guide for praying over</p>
       <ul><li>its elected officials</li><li>its youth and schools</li><li>its churches and leaders</li></ul>
     </div>
-    <div class="qr"><div class="box">QR code</div><p>Scan for today's county</p></div>
+    <div class="qr"><div class="code">${qr}</div><p>Scan for today's county</p><p class="url">trinityhill.org/pray</p></div>
   </div>
   <div class="verse">"Ask of Me, and I will make the nations your heritage,<br>and the ends of the earth your possession."<cite>Psalm 2:8</cite></div>
   <div class="foot"><b>Trinity Hill Methodist Church</b><span>|</span>3600 Tates Creek Road, Lexington, KY 40517<span>|</span>859.272.3456<span>|</span>trinityhill.org</div>
