@@ -9,33 +9,35 @@
 <style>
   :root{
     /* Trinity Hill navy family + Global Methodist teal for "today" */
-    --navy:#313567; --navy-deep:#22224d; --sky:#c2d2e0;
-    --ink:#22224d; --muted:#5d6278; --paper:#f0f1f3; --line:#ffffff;
-    --ahead:#dfe5ec; --prayed:#444691; --prayed-hover:#313567;
-    --today:#0ccead; --today-edge:#087a67; --today-text:#06705e; --card:#ffffff;
+    --navy:#313567; --sky:#c2d2e0;
+    --ink:#22224d; --muted:#5d6278; --paper:#ffffff; --line:#ffffff; --rule:#e3e7ee;
+    --ahead:#e3e8ef; --prayed:#444691; --prayed-hover:#313567;
+    --today:#0ccead; --today-edge:#087a67; --today-text:#06705e;
     --head:"Poppins","Montserrat",-apple-system,"Segoe UI",sans-serif;
   }
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--paper);color:var(--ink);
-    font:16px/1.5 "Open Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-  .wrap{max-width:1040px;margin:0 auto;padding:20px 16px 28px}
-  header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;margin-bottom:14px;
-    background:var(--navy-deep);color:#fff;border-radius:10px;padding:18px 22px;border-bottom:4px solid var(--today)}
-  h1{font:600 clamp(1.5rem,3.4vw,2.2rem)/1.15 var(--head);margin:0;color:#fff}
-  .sub{color:var(--sky);margin:4px 0 0}
-  .progress{min-width:220px;flex:0 1 300px}
-  .progress .label{font-size:.9rem;color:var(--sky);display:flex;justify-content:space-between}
-  .bar{height:8px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;margin-top:5px}
+    font:16px/1.55 "Open Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 18px 32px}
+
+  header h1{font:600 clamp(1.7rem,3.6vw,2.5rem)/1.1 var(--head);margin:0;color:var(--navy)}
+  header h1::after{content:"";display:block;width:56px;height:4px;border-radius:2px;background:var(--today);margin:14px 0 0}
+  .sub{color:var(--muted);margin:12px 0 0}
+
+  .today{margin:30px 0 4px}
+  .today .eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--today-text);font-weight:700}
+  .today .name{font:600 clamp(1.6rem,4vw,2.6rem)/1.15 var(--head);color:var(--ink);margin:4px 0 0}
+  .today .note{margin:10px 0 0;max-width:62ch;color:#3b4056;white-space:pre-line}
+  .today.empty .eyebrow{color:var(--muted)}
+
+  .mapbox{position:relative;margin-top:10px}
+  .progress{margin:18px 0 6px;max-width:300px}
+  .progress .label{font-size:.88rem;color:var(--muted);display:flex;justify-content:space-between}
+  .progress .label b{color:var(--ink);font-family:var(--head);font-weight:600;font-size:1.05rem}
+  .bar{height:5px;background:var(--rule);border-radius:99px;overflow:hidden;margin-top:6px}
   .bar i{display:block;height:100%;background:var(--today);width:0;transition:width .6s}
+  @media (min-width:700px){ .progress{position:absolute;top:2%;left:1%;width:30%;margin:0} }
 
-  .today{background:var(--card);border-left:6px solid var(--today);border-radius:10px;
-    padding:14px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-  .today .eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--today-text);font-weight:700}
-  .today .name{font:600 clamp(1.3rem,3vw,1.8rem)/1.25 var(--head);color:var(--navy);margin:2px 0 0}
-  .today .note{margin:6px 0 0;white-space:pre-line}
-  .today.empty{border-left-color:var(--ahead)}
-
-  .mapbox{position:relative;background:var(--card);border-radius:10px;padding:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
   svg{display:block;width:100%;height:auto}
   .c{fill:var(--ahead);stroke:var(--line);stroke-width:.9;cursor:pointer;transition:fill .2s}
   .c:hover,.c:focus{fill:var(--sky);outline:none}
@@ -45,25 +47,27 @@
   .c.sel{stroke:var(--ink);stroke-width:2.2}
   @keyframes glow{0%,100%{fill:var(--today)}50%{fill:#7fe6d4}}
   @media (prefers-reduced-motion:reduce){.c.today{animation:none}}
-  .state{fill:none;stroke:#8f97b0;stroke-width:1.2;pointer-events:none}
+  .state{fill:none;stroke:#aab1c4;stroke-width:1;pointer-events:none}
   .lbl{font:600 13px var(--head);fill:var(--ink);text-anchor:middle;
     pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 
-  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.88rem;color:var(--muted);margin:10px 4px 0}
+  .below{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;margin-top:8px;font-size:.9rem;color:var(--muted)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px}
   .legend span{display:inline-flex;align-items:center;gap:6px}
-  .sw{width:14px;height:14px;border-radius:3px;display:inline-block}
-
-  .info{margin-top:10px;min-height:1.5em;font-size:.95rem;padding:0 4px}
+  .sw{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .info{min-height:1.5em;font-size:.95rem;color:var(--ink);margin-top:10px}
   .info b{font-family:var(--head);font-weight:600;color:var(--navy)}
 
-  .recent{margin-top:18px}
-  .recent h2{font:600 1.1rem var(--head);color:var(--navy);margin:0 0 6px}
-  .recent ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 14px}
-  .recent li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #d6dbe3;padding:4px 0;cursor:pointer}
-  .recent li span:last-child{color:var(--muted);font-size:.88rem;white-space:nowrap}
-  .notice{background:#fff6e0;border:1px solid #f1d58a;color:#6b5200;border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:12px}
+  .recent{margin-top:28px;padding-top:20px;border-top:1px solid var(--rule)}
+  .recent h2{font:600 .78rem var(--head);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 10px}
+  .recent ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 28px}
+  .recent li{cursor:pointer;display:flex;align-items:baseline;gap:8px}
+  .recent li span:first-child{font-weight:700;color:var(--ink)}
+  .recent li span:last-child{color:var(--muted);font-size:.85rem}
+  .recent li:hover span:first-child{color:var(--prayed)}
+  .notice{background:#fff6e0;border:1px solid #f1d58a;color:#6b5200;border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:18px}
   .notice[hidden]{display:none}
-  footer{color:var(--muted);font-size:.8rem;margin-top:18px}
+  footer{color:#8a90a3;font-size:.78rem;margin-top:24px}
   @media (max-width:600px){.lbl{font-size:24px;stroke-width:5px}}
   body.embed .wrap{padding:8px 4px 12px}
   body.screen{font-size:22px}
@@ -75,14 +79,8 @@
 <div class="wrap">
   <div class="notice" id="notice" hidden></div>
   <header>
-    <div>
-      <h1>Praying for Kentucky</h1>
-      <p class="sub">One county a day, until we've prayed for all 120.</p>
-    </div>
-    <div class="progress" aria-live="polite">
-      <div class="label"><span id="countTxt">&nbsp;</span><span id="pctTxt"></span></div>
-      <div class="bar"><i id="barFill"></i></div>
-    </div>
+    <h1>Praying for Kentucky</h1>
+    <p class="sub">One county a day, until we've prayed for all 120.</p>
   </header>
 
   <section class="today empty" id="todayCard" aria-live="polite">
@@ -92,11 +90,17 @@
   </section>
 
   <div class="mapbox">
+    <div class="progress" aria-live="polite">
+      <div class="label"><span id="countTxt">&nbsp;</span><span id="pctTxt"></span></div>
+      <div class="bar"><i id="barFill"></i></div>
+    </div>
     <svg id="map" role="img" aria-label="Map of Kentucky counties"></svg>
-    <div class="legend">
-      <span><i class="sw" style="background:var(--today)"></i>Today</span>
-      <span><i class="sw" style="background:var(--prayed)"></i>Prayed for</span>
-      <span><i class="sw" style="background:var(--ahead)"></i>Still ahead</span>
+    <div class="below">
+      <div class="legend">
+        <span><i class="sw" style="background:var(--today)"></i>Today</span>
+        <span><i class="sw" style="background:var(--prayed)"></i>Prayed for</span>
+        <span><i class="sw" style="background:var(--ahead);box-shadow:inset 0 0 0 1px #c9d0db"></i>Still ahead</span>
+      </div>
     </div>
     <div class="info" id="info">Tap a county to see when we prayed for it.</div>
   </div>
@@ -255,7 +259,7 @@ function render({ entries, problems }, sample) {
   todays.forEach(e => label(e.county, e.county.name));
 
   const done = lastByFips.size;
-  $('countTxt').textContent = `${done} of 120 counties`;
+  $('countTxt').innerHTML = `<b>${done}</b> of 120 counties`;
   $('pctTxt').textContent = Math.round(done / 120 * 100) + '%';
   $('barFill').style.width = (done / 120 * 100) + '%';
 
