@@ -28,7 +28,7 @@
   .hero .ghost{position:absolute;left:0;top:50%;transform:translateY(-46%);width:56%;height:auto}
   .hero .ghost path{fill:#eef0f3;stroke:#e2e5ea;stroke-width:2}
   .hero-text{position:relative;padding:30px 34px;max-width:54%;text-align:center}
-  .hero .logo{display:block;height:50px;width:auto;margin:0 auto 20px}
+  .hero .logo{display:block;height:84px;width:auto;margin:0 auto 22px}
   .hero .pre,.hero .post{font:600 clamp(1.15rem,2.1vw,1.6rem)/1.15 var(--head);color:var(--navy);margin:0}
   .hero h1{font:600 clamp(2rem,4.4vw,3.3rem)/1.05 var(--head);color:var(--navy);margin:4px 0 6px;letter-spacing:-1.5px}
   .hero .sub{margin:14px 0 0;color:var(--muted);font:italic 400 1.1rem/1.45 var(--serif)}
@@ -37,7 +37,8 @@
     .hero .photo{position:relative;width:100%;height:190px}
     .hero .fade{background:linear-gradient(180deg,rgba(255,255,255,0) 110px,#fff 190px)}
     .hero .ghost{display:none}
-    .hero-text{max-width:none;padding:0 8px 8px;margin-top:-34px}
+    .hero-text{max-width:none;padding:0 8px 8px;margin-top:-40px}
+    .hero .logo{height:72px}
   }
 
   .today{margin:34px 0 4px}
@@ -131,11 +132,22 @@
   .day[data-fips]:hover .n,.day[data-fips]:focus-visible .n{text-decoration:underline;text-decoration-color:var(--sky);text-underline-offset:4px}
   .day:focus-visible{outline:none}
   @media (max-width:700px){
-    .days{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
-    .day{flex:0 0 30%;scroll-snap-align:start}
+    /* vertical timeline: dot column on the left, a line running down through it */
+    .days{display:block}
+    .day{display:grid;grid-template-columns:24px 64px 1fr;align-items:center;column-gap:12px;text-align:left;padding:9px 0}
+    .day::before,.day.is-today::before,.day:first-child.is-today::before{top:0;bottom:0;left:11px;right:auto;width:2px;height:auto;background:var(--rule)}
+    .day:first-child::before{top:50%;left:11px} .day:last-child::before{bottom:50%;right:auto}
+    .day.past::before{background:var(--prayed)}
+    .day.is-today::before{background:linear-gradient(180deg,var(--prayed) 50%,var(--rule) 50%)}
+    .day:first-child.is-today::before{background:var(--rule)}
+    .day .dot{grid-column:1;grid-row:1;margin:0 auto}
+    .day.is-today .dot{margin:0 auto}
+    .day .d{grid-column:2;grid-row:1;height:auto}
+    .day .n{grid-column:3;grid-row:1;font-size:1.1rem}
+    .day.is-today{background:linear-gradient(90deg,transparent 30px,var(--today-halo) 30px);border-radius:0 10px 10px 0}
   }
 
-  .guide{margin:56px 0 0;padding:52px max(24px,calc(50% - 330px)) 40px;background:#f0f1f3;border-radius:18px;scroll-margin-top:16px}
+  .guide{margin:56px 0 0;padding:48px max(28px,calc(50% - 440px)) 40px;background:#f0f1f3;border-radius:18px;scroll-margin-top:16px}
   .guide::before{content:"";display:block;width:10px;height:10px;margin:0 auto 22px;border-radius:50%;background:var(--today);
     box-shadow:0 0 0 7px var(--today-halo)}
   .guide h2{text-align:center}
@@ -162,7 +174,7 @@
   .verses cite{display:flex;align-items:center;gap:12px;margin-top:8px}
   .verses cite::before{content:"";flex:1;height:1px;background:var(--navy);opacity:.6}
   .verses cite::after{content:"";width:22px;height:1px;background:var(--navy);opacity:.6}
-  @media (max-width:600px){ .guide{padding:40px 18px 28px;margin-top:40px} .themes li{flex-direction:column;gap:2px} }
+  @media (max-width:600px){ .guide{padding:36px 16px 24px;margin-top:40px} .themes li{flex-direction:column;gap:2px} }
   body.screen .guide-btn,body.screen .week-nav,body.screen .guide{display:none}
   .notice{background:#fff6e0;border:1px solid #f1d58a;color:#6b5200;border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:18px}
   .notice[hidden]{display:none}
