@@ -65,6 +65,19 @@
   .recent li span:first-child{font-weight:700;color:var(--ink)}
   .recent li span:last-child{color:var(--muted);font-size:.85rem}
   .recent li:hover span:first-child{color:var(--prayed)}
+  .recent li.theme{cursor:default}
+  .recent li.theme span:first-child{font-weight:400;font-style:italic;color:var(--muted)}
+  .guide{margin-top:28px;padding-top:20px;border-top:1px solid var(--rule)}
+  .guide h2{font:600 .78rem var(--head);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 12px}
+  .pray-for{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}
+  .pray-for .k{font-weight:700;margin-right:4px}
+  .chip{background:#e7f8f4;color:var(--today-text);border-radius:99px;padding:3px 12px;font-size:.88rem;font-weight:700}
+  .guides{list-style:none;margin:0;padding:0;columns:2 340px;column-gap:40px}
+  .guides li{break-inside:avoid;margin:0 0 14px;padding-left:14px;border-left:2px solid var(--rule);color:#3b4056}
+  .guides b{color:var(--ink)}
+  .guides q{font-style:italic;color:var(--ink)}
+  .guides cite{display:block;font-style:normal;font-size:.82rem;font-weight:700;color:var(--prayed);margin:2px 0}
+  body.screen .guide{display:none}
   .notice{background:#fff6e0;border:1px solid #f1d58a;color:#6b5200;border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:18px}
   .notice[hidden]{display:none}
   footer{color:#8a90a3;font-size:.78rem;margin-top:24px}
@@ -105,8 +118,29 @@
     <div class="info" id="info">Tap a county to see when we prayed for it.</div>
   </div>
 
+  <section class="guide" id="guide">
+    <h2>How we pray</h2>
+    <div class="pray-for"><span class="k">Pray for</span>
+      <span class="chip">Elected officials</span><span class="chip">Youth &amp; schools</span><span class="chip">Churches &amp; leaders</span>
+    </div>
+    <ul class="guides">
+      <li><b>Revival</b><cite>Psalm 85:6</cite></li>
+      <li><b>Repentance that leads to salvation for elected officials</b></li>
+      <li><b>That the Word of God would be proclaimed with boldness</b><cite>Acts 4:29–30</cite></li>
+      <li><b>That the believers would show the love of Christ</b>, so that all would know they belong to Christ<cite>John 13:34–35</cite></li>
+      <li><b>That the believers would all be united in Jesus</b><cite>John 17:21</cite></li>
+      <li><q>Where there is no prophetic vision the people cast off restraint…</q><cite>Proverbs 29:18</cite>
+        Pray that God will raise up prophets among the counties of Kentucky.</li>
+      <li><q>Ask of Me and I will make the nations (counties) your heritage, and the ends of the earth (state) your possession.</q><cite>Psalm 2:8</cite></li>
+      <li><q>Who rises up for Me against the wicked? Who stands up for Me against evildoers?</q><cite>Psalm 94:16</cite>
+        Ask God to raise up men who will stand up for Him, no matter the cost, in each of these counties.</li>
+      <li><q>And I sought for a man among them who should build up the wall and stand in the breach before Me for the land (county), that I should not destroy it, but I found none.</q><cite>Ezekiel 22:30</cite>
+        Ask God to raise up men who will build up the wall and stand in the breach before Him.</li>
+    </ul>
+  </section>
+
   <section class="recent" id="recentBox" hidden>
-    <h2>This past week</h2>
+    <h2>Recently</h2>
     <ol id="recentList"></ol>
   </section>
 
@@ -140,16 +174,23 @@ const TODAY = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') || '') ? params.get(
 const byName = new Map(KY.counties.map(c => [norm(c.name), c]));
 
 /* ---------- data ---------- */
-function sampleCsv() {
-  // Placeholder rows dated around today so the preview always has a "today". Replace via the sheet.
-  const names = ['Fayette', 'Scott', 'Bourbon', 'Clark', 'Madison', 'Jessamine', 'Woodford', 'Franklin', 'Harrison', 'Montgomery'];
-  const base = new Date(TODAY + 'T12:00:00');
-  const rows = names.map((n, i) => {
-    const d = new Date(base); d.setDate(d.getDate() + i - 6);
-    return `${ymd(d)},${n},"Sample note for ${n} County."`;
-  });
-  return 'date,county,note\n' + rows.join('\n');
-}
+/* Built-in list, used until SHEET_CSV_URL is set (and as a fallback if the sheet can't be reached).
+   Week 1 from Gary's sheet. A row with no county is a theme day (e.g. Sunday confession). */
+const BUILT_IN_CSV = `date,county,note
+2026-12-13,,"Confession: Psalm 106, Daniel 9"
+2026-12-14,Fayette,
+2026-12-15,Clark,
+2026-12-16,Scott,
+2026-12-17,Woodford,
+2026-12-18,Jessamine,
+2026-12-19,Madison,
+2026-12-20,Bourbon,
+2026-12-21,Montgomery,
+2026-12-22,Powell,
+2026-12-23,Estill,
+2026-12-24,Jackson,
+2026-12-25,Rockcastle,
+2026-12-26,Garrard,`;
 
 function parseCsv(text) {
   const rows = []; let row = [], cell = '', q = false;
@@ -189,21 +230,30 @@ function toSchedule(rows) {
   const problems = [], out = [];
   rows.forEach((r, i) => {
     const date = parseDate(r[di]), c = byName.get(norm(r[ci]));
-    if (!r[ci] || !r[ci].trim()) return;
+    const note = ni >= 0 ? (r[ni] || '').trim() : '';
+    if (!r[ci] || !r[ci].trim()) {
+      if (date && note) out.push({ date, county: null, note });   // theme day, no county
+      return;
+    }
     if (!date) problems.push(`row ${i + 2}: can't read date "${r[di]}"`);
     else if (!c) problems.push(`row ${i + 2}: no Kentucky county named "${r[ci]}"`);
-    else out.push({ date, county: c, note: ni >= 0 ? (r[ni] || '').trim() : '' });
+    else out.push({ date, county: c, note });
   });
   out.sort((a, b) => a.date.localeCompare(b.date));
   return { entries: out, problems };
 }
 
 async function loadCsv() {
-  if (!SHEET_CSV_URL) return { text: sampleCsv(), sample: true };
-  const url = SHEET_CSV_URL + (SHEET_CSV_URL.includes('?') ? '&' : '?') + 't=' + Date.now();
-  const res = await fetch(url, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`Couldn't load the sheet (HTTP ${res.status}).`);
-  return { text: await res.text(), sample: false };
+  if (!SHEET_CSV_URL) return { text: BUILT_IN_CSV, builtIn: true };
+  try {
+    const url = SHEET_CSV_URL + (SHEET_CSV_URL.includes('?') ? '&' : '?') + 't=' + Date.now();
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return { text: await res.text(), builtIn: false };
+  } catch (err) {
+    console.error("Couldn't load the Google Sheet; showing the built-in list.", err);
+    return { text: BUILT_IN_CSV, builtIn: true, failed: true };
+  }
 }
 
 /* ---------- map ---------- */
@@ -247,16 +297,26 @@ function select(c) {
 
 function escapeHtml(s) { return s.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
 
-function render({ entries, problems }, sample) {
+const longDate = key => fmtDate(key, { weekday: 'long', month: 'long', day: 'numeric' });
+const shortDate = key => fmtDate(key, { weekday: 'short', month: 'short', day: 'numeric' });
+// "Confession: Psalm 106, Daniel 9" -> title "Confession", detail "Psalm 106, Daniel 9"
+function splitTheme(note) {
+  const i = note.indexOf(':');
+  return i > 0 && i < 40 ? [note.slice(0, i).trim(), note.slice(i + 1).trim()] : [note, ''];
+}
+
+function render({ entries, problems }, src) {
   const shown = entries.filter(e => e.date <= TODAY);   // future rows stay hidden
+  const countyRows = shown.filter(e => e.county);
   lastByFips = new Map();
-  shown.forEach(e => lastByFips.set(e.county.fips, e)); // latest date wins if a county repeats
+  countyRows.forEach(e => lastByFips.set(e.county.fips, e)); // latest date wins if a county repeats
   const todays = shown.filter(e => e.date === TODAY);
+  const todayCounties = todays.filter(e => e.county), todayThemes = todays.filter(e => !e.county);
 
   shapes.forEach(p => p.classList.remove('prayed', 'today'));
   gL.textContent = '';
   lastByFips.forEach((e, fips) => shapes.get(fips).classList.add(e.date === TODAY ? 'today' : 'prayed'));
-  todays.forEach(e => label(e.county, e.county.name));
+  todayCounties.forEach(e => label(e.county, e.county.name));
 
   const done = lastByFips.size;
   $('countTxt').innerHTML = `<b>${done}</b> of 120 counties`;
@@ -264,33 +324,44 @@ function render({ entries, problems }, sample) {
   $('barFill').style.width = (done / 120 * 100) + '%';
 
   const card = $('todayCard');
-  if (todays.length) {
+  let notes = [];
+  if (todayCounties.length) {
     card.classList.remove('empty');
-    $('todayEyebrow').textContent = 'Today · ' + fmtDate(TODAY, { weekday: 'long', month: 'long', day: 'numeric' });
-    $('todayName').textContent = 'We pray for ' + todays.map(e => e.county.name).join(' & ') + ' County';
-    const notes = todays.map(e => e.note).filter(Boolean).join('\n\n');
-    $('todayNote').textContent = notes; $('todayNote').hidden = !notes;
+    $('todayEyebrow').textContent = 'Today · ' + longDate(TODAY);
+    $('todayName').textContent = 'We pray for ' + todayCounties.map(e => e.county.name).join(' & ') + ' County';
+    notes = todays.map(e => e.note).filter(Boolean);
+  } else if (todayThemes.length) {
+    card.classList.remove('empty');
+    const [title, detail] = splitTheme(todayThemes[0].note);
+    $('todayEyebrow').textContent = 'Today · ' + longDate(TODAY);
+    $('todayName').textContent = title;
+    notes = [detail, ...todayThemes.slice(1).map(e => e.note)].filter(Boolean);
   } else {
-    const prev = shown[shown.length - 1];
+    const prev = countyRows[countyRows.length - 1];
+    const more = entries.some(e => e.date > TODAY);
     card.classList.add('empty');
-    $('todayEyebrow').textContent = fmtDate(TODAY, { weekday: 'long', month: 'long', day: 'numeric' });
-    $('todayName').textContent = prev ? `Most recently: ${prev.county.name} County` : 'Our prayer journey begins soon';
-    $('todayNote').hidden = true;
+    $('todayEyebrow').textContent = longDate(TODAY);
+    $('todayName').textContent = !prev ? 'Our prayer journey begins soon'
+      : more ? `Most recently: ${prev.county.name} County` : "This week's counties are on their way";
+    if (prev && !more) notes = [`Last prayed for: ${prev.county.name} County (${shortDate(prev.date)}).`];
   }
+  $('todayNote').textContent = notes.join('\n\n'); $('todayNote').hidden = !notes.length;
 
   const recent = shown.filter(e => e.date < TODAY).slice(-7).reverse();
   $('recentBox').hidden = !recent.length;
   $('recentList').innerHTML = '';
   recent.forEach(e => {
     const li = document.createElement('li');
-    li.innerHTML = `<span>${e.county.name}</span><span>${fmtDate(e.date, { weekday: 'short', month: 'short', day: 'numeric' })}</span>`;
-    li.addEventListener('click', () => select(e.county));
+    const name = e.county ? e.county.name : splitTheme(e.note)[0];
+    li.innerHTML = `<span>${escapeHtml(name)}</span><span>${shortDate(e.date)}</span>`;
+    if (e.county) li.addEventListener('click', () => select(e.county));
+    else li.classList.add('theme');
     $('recentList').appendChild(li);
   });
 
   const msgs = [];
-  if (sample) msgs.push('Showing <b>sample data</b>. Connect the Google Sheet in SETTINGS to go live.');
-  if (problems.length && (sample || params.has('check'))) msgs.push('Sheet problems: ' + problems.map(escapeHtml).join('; '));
+  if (src.failed) msgs.push("Couldn't reach the Google Sheet just now, so this is the built-in list.");
+  if (problems.length && params.has('check')) msgs.push('Sheet problems: ' + problems.map(escapeHtml).join('; '));
   if (problems.length) console.warn('Prayer map sheet problems:\n' + problems.join('\n'));
   $('notice').innerHTML = msgs.join('<br>'); $('notice').hidden = !msgs.length;
   postHeight();
@@ -304,8 +375,8 @@ window.addEventListener('resize', postHeight);
 
 (async () => {
   try {
-    const { text, sample } = await loadCsv();
-    render(toSchedule(parseCsv(text)), sample);
+    const src = await loadCsv();
+    render(toSchedule(parseCsv(src.text)), src);
   } catch (err) {
     $('todayName').textContent = 'The prayer list could not be loaded right now.';
     $('notice').innerHTML = escapeHtml(err.message); $('notice').hidden = false;
