@@ -98,7 +98,7 @@
   .recent li span:first-child{font-weight:700;color:var(--ink)}
   .recent li span:last-child{color:var(--muted);font-size:.85rem}
   .recent li:hover span:first-child{color:var(--prayed)}
-  .guide-btn{margin-top:12px;font:600 .95rem var(--head);color:var(--today-text);background:none;border:0;padding:4px 0;cursor:pointer;
+  .guide-btn{display:inline-block;margin-top:12px;font:600 .95rem var(--head);color:var(--today-text);padding:4px 0;cursor:pointer;
     text-decoration:underline;text-decoration-color:#f3d597;text-decoration-thickness:2px;text-underline-offset:5px}
   .guide-btn:hover,.guide-btn:focus-visible{text-decoration-color:var(--today-text);outline:none}
 
@@ -135,15 +135,19 @@
     .day{flex:0 0 30%;scroll-snap-align:start}
   }
 
-  dialog.guide{position:fixed;margin:0 auto;inset:auto 0 auto 0;width:min(640px,calc(100% - 24px));max-height:calc(100vh - 24px);
-    overflow:auto;border:0;border-radius:16px;padding:40px 44px 30px;box-shadow:0 24px 70px rgba(20,22,60,.25);color:var(--ink);background:#fffdf9}
-  dialog.guide::backdrop{background:rgba(20,22,60,.35)}
-  dialog.guide .close{position:absolute;top:12px;right:14px;width:34px;height:34px;border-radius:50%;border:0;background:#f0f1f3;
-    font-size:1.3rem;line-height:1;cursor:pointer;color:var(--navy)}
+  .guide{margin:56px 0 0;padding:52px max(24px,calc(50% - 330px)) 40px;background:#fbf7ef;border-radius:18px;scroll-margin-top:16px}
+  .guide::before{content:"";display:block;width:10px;height:10px;margin:0 auto 22px;border-radius:50%;background:var(--today);
+    box-shadow:0 0 0 7px var(--today-halo)}
+  .guide h2{text-align:center}
+  .guide h2::after{margin:14px auto 0}
+  .guide .lead{text-align:center}
+  .back-top{display:block;text-align:center;margin-top:10px}
+  .back-top a{font:600 .9rem var(--head);color:var(--navy);text-decoration:none}
+  .back-top a:hover{text-decoration:underline}
   .recent li.theme{cursor:default}
   .recent li.theme span:first-child{font-weight:400;font-style:italic;color:var(--muted)}
   .guide h2{font:500 1.9rem/1.2 var(--serif);color:var(--navy);margin:0}
-  .guide h2::after{content:"";display:block;width:44px;height:3px;border-radius:2px;background:var(--today);margin:14px 0 0}
+  .guide h2::after{content:"";display:block;width:44px;height:3px;border-radius:2px;background:var(--today);margin:14px auto 0}
   .guide .lead{font:400 1.1rem/1.6 var(--serif);margin:18px 0 0;color:#3b4056}
   .guide .lead b{font-weight:600;color:var(--ink)}
   .guide h3{font:600 .75rem var(--head);text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin:30px 0 10px}
@@ -156,8 +160,8 @@
   .verses p{margin:6px 0 0;color:#3b4056}
   .guide cite{font:600 .72rem var(--head);font-style:normal;text-transform:uppercase;letter-spacing:.1em;color:var(--today-text);white-space:nowrap}
   .verses cite{display:block;margin-top:6px}
-  @media (max-width:600px){ dialog.guide{padding:30px 22px 20px} .themes li{flex-direction:column;gap:2px} }
-  body.screen .guide-btn,body.screen .week-nav{display:none}
+  @media (max-width:600px){ .guide{padding:40px 18px 28px;margin-top:40px} .themes li{flex-direction:column;gap:2px} }
+  body.screen .guide-btn,body.screen .week-nav,body.screen .guide{display:none}
   .notice{background:#fff6e0;border:1px solid #f1d58a;color:#6b5200;border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:18px}
   .notice[hidden]{display:none}
   footer{color:#8a90a3;font-size:.78rem;margin-top:24px}
@@ -169,7 +173,7 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="top">
   <div class="notice" id="notice" hidden></div>
   <header class="hero">
     <img class="photo" src="assets/hero.jpg" alt="" width="1600" height="914">
@@ -188,7 +192,7 @@
     <div class="eyebrow" id="todayEyebrow">Today</div>
     <div class="name" id="todayName">Loading…</div>
     <p class="note" id="todayNote" hidden></p>
-    <button type="button" class="guide-btn" id="guideBtn" aria-haspopup="dialog">How we pray <span aria-hidden="true">→</span></button>
+    <a class="guide-btn" id="guideBtn" href="#how-we-pray">How we pray <span aria-hidden="true">↓</span></a>
   </section>
 
   <section class="week" id="weekBox" hidden aria-label="Week at a glance">
@@ -219,8 +223,7 @@
     <div class="info" id="info"><span class="hint">Tap any county to learn about it and how to pray for it.</span></div>
   </div>
 
-  <dialog class="guide" id="guide" aria-labelledby="guideTitle">
-    <button type="button" class="close" id="guideClose" aria-label="Close">×</button>
+  <section class="guide" id="how-we-pray" aria-labelledby="guideTitle">
     <h2 id="guideTitle">How we pray</h2>
     <p class="lead">Each day we lift up one county, praying especially for its <b>elected officials</b>,
       its <b>youth and schools</b>, and its <b>churches and leaders</b>.</p>
@@ -244,7 +247,8 @@
       <li><q>And I sought for a man among them who should build up the wall and stand in the breach before Me for the land (county), that I should not destroy it, but I found none.</q><cite>Ezekiel 22:30</cite>
         <p>Ask God to raise up men who will build up the wall and stand in the breach before Him.</p></li>
     </ul>
-  </dialog>
+    <p class="back-top"><a href="#top" id="backTop">Back to today <span aria-hidden="true">↑</span></a></p>
+  </section>
 
   <footer>Trinity Hill · Boundaries &amp; population: U.S. Census Bureau (2024 estimates). Poverty &amp; income: Census SAIPE 2023. Schools: NCES Common Core of Data 2022. County seats &amp; founding: Wikipedia.</footer>
 </div>
@@ -523,21 +527,28 @@ function renderWeek() {
 $('weekPrev').addEventListener('click', () => { viewWeek = addDays(viewWeek, -7); renderWeek(); });
 $('weekNext').addEventListener('click', () => { viewWeek = addDays(viewWeek, 7); renderWeek(); });
 
-/* "How we pray" dialog. Opened next to its button: inside the WordPress iframe the frame is as tall as
-   the page, so a vertically-centred dialog could open off-screen. */
-const guide = $('guide');
-$('guideBtn').addEventListener('click', () => {
-  const top = Math.max(12, $('guideBtn').getBoundingClientRect().top - 40);
-  guide.style.top = top + 'px';
-  guide.style.maxHeight = `calc(100vh - ${top + 12}px)`;
-  guide.showModal();
-});
-$('guideClose').addEventListener('click', () => guide.close());
-guide.addEventListener('click', e => { if (e.target === guide) guide.close(); });   // click the backdrop to close
+/* In-page links. Inside the WordPress iframe the frame is as tall as the page and never scrolls itself,
+   so ask the parent page to scroll to the spot instead (see the embed snippet in README). */
+function scrollToEl(el) {
+  if (window.parent !== window) {
+    window.parent.postMessage({ kyPrayerMapScrollTo: el.getBoundingClientRect().top + window.scrollY - 16 }, '*');
+  } else {
+    el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+}
+$('guideBtn').addEventListener('click', e => { e.preventDefault(); scrollToEl($('how-we-pray')); });
+$('backTop').addEventListener('click', e => { e.preventDefault(); scrollToEl($('todayCard')); });
 
 /* Lets the WordPress page size the iframe to fit (see README). */
+// Measure the content itself, not the document: the document is at least as tall as the frame, so reporting
+// it would make the frame grow on every resize.
+let lastHeight = 0;
 function postHeight() {
-  if (window.parent !== window) window.parent.postMessage({ kyPrayerMapHeight: document.documentElement.scrollHeight }, '*');
+  if (window.parent === window) return;
+  const h = Math.ceil(document.getElementById('top').getBoundingClientRect().bottom + window.scrollY);
+  if (Math.abs(h - lastHeight) < 2) return;
+  lastHeight = h;
+  window.parent.postMessage({ kyPrayerMapHeight: h }, '*');
 }
 window.addEventListener('resize', postHeight);
 

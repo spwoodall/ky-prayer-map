@@ -28,13 +28,16 @@ Host `index.html` somewhere public (e.g. GitHub Pages), then add a **Custom HTML
         style="width:100%;border:0;min-height:900px" title="Praying for Kentucky map"></iframe>
 <script>
 window.addEventListener('message', function (e) {
-  if (e.data && e.data.kyPrayerMapHeight) {
-    document.getElementById('ky-prayer-map').style.height = (e.data.kyPrayerMapHeight + 10) + 'px';
+  var frame = document.getElementById('ky-prayer-map');
+  if (!e.data) return;
+  if (e.data.kyPrayerMapHeight) frame.style.height = e.data.kyPrayerMapHeight + 'px';
+  if (e.data.kyPrayerMapScrollTo != null) {
+    window.scrollTo({ top: frame.getBoundingClientRect().top + window.scrollY + e.data.kyPrayerMapScrollTo, behavior: 'smooth' });
   }
 });
 </script>
 ```
-The script resizes the frame to fit, so there's no inner scrollbar.
+The script resizes the frame to fit (no inner scrollbar) and lets the "How we pray" / "Back to today" links scroll the WordPress page.
 
 ## Handy URL switches
 | | |
