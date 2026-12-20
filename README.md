@@ -1,52 +1,73 @@
-# Praying for Kentucky: county prayer map (Trinity Hill)
+# Praying for Kentucky, One County at a Time
 
-`index.html` is the whole site: one file, no dependencies. It shows the 120 Kentucky
-counties, highlights **today's** county, shades those already prayed for, and hides any
-future rows. The county list lives in a Google Sheet, so a weekly update means adding rows
-to the sheet, with no change to the page or WordPress.
+Trinity Hill Methodist Church prays for one of Kentucky's 120 counties each day. This page shows
+today's county, the week ahead, a map of the counties prayed for so far, and a short guide to praying.
 
-## 1. Set up the Google Sheet (once)
-1. Make a new Google Sheet. Import `prayer-sheet-template.csv` (File → Import) or type the headers
-   in row 1: `date | county | note`.
-2. One row per day. `date` can be `2026-12-20` or `12/20/2026`. `county` is just the name ("Scott" or
-   "Scott County" both work). `note` is optional.
-3. File → Share → **Publish to web** → pick the tab → **Comma-separated values (.csv)** → Publish.
-   Copy the link.
-4. Paste that link into `SHEET_CSV_URL` near the top of the `<script>` in `index.html`.
+- **Share this address:** https://trinityhill.org/pray (it forwards to the page)
+- **The page itself:** https://spwoodall.github.io/ky-prayer-map/
+- **Maintained by:** Stephen Woodall, with Trinity Hill Methodist Church. Questions go to the church office: 859.272.3456.
 
-The page re-reads the sheet each time someone opens it. Google caches published sheets for
-about 5 minutes, so a new row can take a few minutes to appear.
+---
 
-## 2. Weekly routine
-When the Wednesday email arrives, add the next 7 rows (dates + counties + notes). That's all.
+## Weekly update (the only regular task)
 
-## 3. Put it on trinityhill.org (WordPress)
-Host `index.html` somewhere public (e.g. GitHub Pages), then add a **Custom HTML** block to the page:
+When the week's county list arrives (by Wednesday), add a row for each day. For example:
 
-```html
-<iframe id="ky-prayer-map" src="https://spwoodall.github.io/ky-prayer-map/?embed"
-        style="width:100%;border:0;min-height:900px" title="Praying for Kentucky map"></iframe>
-<script>
-window.addEventListener('message', function (e) {
-  var frame = document.getElementById('ky-prayer-map');
-  if (!e.data) return;
-  if (e.data.kyPrayerMapHeight) frame.style.height = e.data.kyPrayerMapHeight + 'px';
-  if (e.data.kyPrayerMapScrollTo != null) {
-    window.scrollTo({ top: frame.getBoundingClientRect().top + window.scrollY + e.data.kyPrayerMapScrollTo, behavior: 'smooth' });
-  }
-});
-</script>
-```
-The script resizes the frame to fit (no inner scrollbar) and lets the "How we pray" / "Back to today" links scroll the WordPress page.
+| date | county | note |
+|---|---|---|
+| 2026-12-27 | Lincoln | |
+| 2026-12-28 | Boyle | |
 
-## Handy URL switches
-| | |
+- **date:** `2026-12-27` or `12/27/2026`.
+- **county:** just the name. "Boyle" and "Boyle County" both work.
+- **note:** optional. Leave **county** empty and write the note as `Theme: passages` for a day with no
+  county, e.g. `Confession: Daniel 9 and Psalm 106`. The page links the passages to Bible Gateway.
+
+**Where the rows go:** for now, the list is in `src/template.html` (look for `BUILT_IN_CSV`). After editing,
+run `src/build.sh` and push. **The built-in list runs out after Sat, Dec 26, 2026.**
+Once the Google Sheet below is set up, rows go in the sheet instead, and nobody needs to touch code.
+
+Check your work by adding `?date=2026-12-27` to the page address (previews that day), or `?check`
+(lists any rows it couldn't read, such as a misspelled county).
+
+## One-time setup: the Google Sheet (recommended)
+
+1. Create a Google Sheet in the church's account and import `prayer-sheet-template.csv` (File → Import).
+2. File → Share → **Publish to web** → choose the tab → **Comma-separated values (.csv)** → Publish. Copy the link.
+3. Paste the link into `SHEET_CSV_URL` near the top of the script in `src/template.html`, run `src/build.sh`, and push.
+
+After that, a new row appears on the page within about 5 minutes. If the sheet ever fails to load,
+the page falls back to the built-in list.
+
+## Promotion materials (`flyer/`)
+
+| File | Use |
 |---|---|
-| `?embed` | tighter padding for the WordPress frame |
-| `?screen` | large text, map only: for the sanctuary screen |
-| `?date=2027-01-05` | preview how the map will look on that day |
-| `?check` | show any sheet rows it couldn't read (bad date, misspelled county) |
+| `flyer.pdf` / `flyer.png` | US Letter print flyer with QR code |
+| `slide-promo.png` | 1920×1080 screen slide, large QR code. Also the home-page Announcements slide (link it to trinityhill.org/pray) |
+| `slide-week.png` | 1920×1080 "Pray for this week" slide. Update the list at the top of `slides.mjs`, then run `node slides.mjs` |
+| `prayer-card.png` + `prayer-section.md` | square graphic and text for the /prayer page section |
+| `qr-pray.png` / `qr-pray.svg` | the QR code alone (points to trinityhill.org/pray) |
 
-## Rebuild (only if the template changes)
-`src/build.sh` inlines `src/ky.json` (county shapes) into `src/template.html` → `index.html`.
-`src/gen.mjs` regenerated `ky.json` from the public-domain us-atlas/Census county file.
+## How trinityhill.org/pray works
+
+A small snippet in the WordPress **Code Snippets** plugin ("Prayer map short link (/pray)") forwards
+`/pray` to this page. The website links to the page rather than embedding it.
+
+> **If the church website moves** (e.g. to trinityhillmethodist.org), keep `trinityhill.org/pray` working.
+> Every printed flyer's QR code points there.
+
+## Page options
+
+| Add to the address | What it does |
+|---|---|
+| `?screen` | Large text, map only, for the sanctuary screen |
+| `?date=2027-01-05` | Preview the page as of that day |
+| `?check` | List rows that couldn't be read |
+
+## Files
+
+- `index.html`: the published page. It's generated, so don't edit it directly.
+- `src/template.html`: the page source (layout, text, built-in county list). `src/build.sh` turns it into `index.html`.
+- `src/ky.json`, `src/facts.json`: county shapes (U.S. Census) and county facts (Census, NCES, Wikipedia).
+- `assets/`: photos, logo, and icons.
