@@ -11,7 +11,8 @@ today's county, the week ahead, a map of the counties prayed for so far, and a s
 
 ## Weekly update (the only regular task)
 
-When the week's county list arrives (by Wednesday), add a row for each day. For example:
+The county list lives in a **Google Sheet** (the church's account). When the week's list arrives (by Wednesday),
+fill in the **county** column for those seven days, Sunday through Saturday. For example:
 
 | date | county | note |
 |---|---|---|
@@ -23,21 +24,21 @@ When the week's county list arrives (by Wednesday), add a row for each day. For 
 - **note:** optional. Leave **county** empty and write the note as `Theme: passages` for a day with no
   county, e.g. `Confession: Daniel 9 and Psalm 106`. The page links the passages to Bible Gateway.
 
-**Where the rows go:** for now, the list is in `src/template.html` (look for `BUILT_IN_CSV`). After editing,
-run `src/build.sh` and push. **The built-in list runs out after Sat, Dec 26, 2026.**
-Once the Google Sheet below is set up, rows go in the sheet instead, and nobody needs to touch code.
+Changes appear on the page within about 5 minutes. Nobody needs to touch code or WordPress.
+The sheet already has a row for every day through April 12, 2027 (all 120 counties), so you only fill in county names.
 
 Check your work by adding `?date=2026-12-27` to the page address (previews that day), or `?check`
 (lists any rows it couldn't read, such as a misspelled county).
 
-## One-time setup: the Google Sheet (recommended)
+## The Google Sheet
 
-1. Create a Google Sheet in the church's account and import `prayer-sheet-template.csv` (File → Import).
-2. File → Share → **Publish to web** → choose the tab → **Comma-separated values (.csv)** → Publish. Copy the link.
-3. Paste the link into `SHEET_CSV_URL` near the top of the script in `src/template.html`, run `src/build.sh`, and push.
-
-After that, a new row appears on the page within about 5 minutes. If the sheet ever fails to load,
-the page falls back to the built-in list.
+- Columns: `date | county | note`. Keep the header row as is.
+- It's published with **File → Share → Publish to web (CSV)**. That published link is set in `SHEET_CSV_URL` in
+  `src/template.html`. If the sheet is ever replaced, publish the new one the same way, paste its link there,
+  run `src/build.sh`, and push.
+- Give editors (the church office, whoever sends the weekly list) access with the normal **Share** button.
+- If the sheet can't be reached, the page falls back to a small built-in list (`BUILT_IN_CSV`), so it never shows blank.
+  Opening `index.html` straight from your computer also uses that fallback, because Google only serves the sheet to web pages.
 
 ## Promotion materials (`flyer/`)
 
