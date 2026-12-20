@@ -431,7 +431,7 @@ const outline = document.createElementNS(SVGNS, 'path');
 outline.setAttribute('d', KY.state); outline.setAttribute('class', 'state');
 svg.append(gC, outline, gL);
 
-let lastByFips = new Map(), upcomingByFips = new Map(), selected = null, allEntries = [], viewWeek = null;
+let soonEnd = '', lastByFips = new Map(), upcomingByFips = new Map(), selected = null, allEntries = [], viewWeek = null;
 
 function label(c, text) {
   const t = document.createElementNS(SVGNS, 'text');
@@ -446,7 +446,7 @@ function select(c, quiet) {
   if (selected) shapes.get(selected.fips).classList.remove('sel');
   selected = c; shapes.get(c.fips).classList.add('sel'); raise(c);
   const e = lastByFips.get(c.fips), f = FACTS[c.fips] || {}, soon = upcomingByFips.get(c.fips);
-  const when = !e ? (soon ? `<p class="when ahead">Coming up on ${longDate(soon.date)}.</p>` : '<p class="when ahead">Still ahead of us.</p>')
+  const when = !e ? (soon ? `<p class="when ahead">${soon.date <= soonEnd ? 'Coming up on' : 'Scheduled for'} ${longDate(soon.date)}.</p>` : '<p class="when ahead">Still ahead of us.</p>')
     : e.date === TODAY ? '<p class="when">We pray for this county today.</p>'
     : `<p class="when">We prayed for this county on ${longDate(e.date)}.</p>`;
   const meta = [f.seat && `County seat: ${escapeHtml(f.seat)}`, f.est && `Founded ${f.est}`, f.area && `${num(f.area)}&nbsp;sq&nbsp;mi`].filter(Boolean).join(' · ');
@@ -505,10 +505,11 @@ function render({ entries, problems }, src) {
 
   allEntries = entries;
   upcomingByFips = new Map();
-  const weekEnd = addDays(TODAY, 6);   // "coming up" = the next six days
+  // "coming up" = the rest of this week and all of next week (Sunday–Saturday), so a newly arrived list is shaded
+  soonEnd = addDays(weekStart(TODAY), 13);
   entries.filter(e => e.county && e.date > TODAY).forEach(e => { if (!upcomingByFips.has(e.county.fips)) upcomingByFips.set(e.county.fips, e); });
   shapes.forEach(p => p.classList.remove('prayed', 'today', 'soon'));
-  upcomingByFips.forEach((e, fips) => { if (e.date <= weekEnd && !lastByFips.has(fips)) shapes.get(fips).classList.add('soon'); });
+  upcomingByFips.forEach((e, fips) => { if (e.date <= soonEnd && !lastByFips.has(fips)) shapes.get(fips).classList.add('soon'); });
   gL.textContent = '';
   lastByFips.forEach((e, fips) => shapes.get(fips).classList.add(e.date === TODAY ? 'today' : 'prayed'));
   todayCounties.forEach(e => { label(e.county, e.county.name); raise(e.county); });
