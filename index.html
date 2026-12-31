@@ -96,6 +96,7 @@
   .prompts b{font-style:normal}
   .prompts b{color:var(--ink)}
   .info .cnote{margin:10px 0 0;white-space:pre-line}
+  .info .ask{margin:12px 0 0} .info .ask a{font:600 .92rem var(--head);color:var(--today-text);text-underline-offset:3px}
 
   .recent{margin-top:28px;padding-top:20px;border-top:1px solid var(--rule)}
   .recent h2{font:600 .78rem var(--head);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 10px}
@@ -280,7 +281,7 @@
 
   <section class="share" id="share" aria-labelledby="shareTitle">
     <h2 id="shareTitle">Share a prayer request or praise</h2>
-    <p>Have a prayer request or a praise? Send it to Gary. It goes only to him and is never posted here.</p>
+    <p id="shareText">Know of a need or a blessing in one of Kentucky's counties? Send it to Gary. It goes only to him and is never posted here.</p>
     <!-- Email for now; becomes the Google Form once it is approved. Address is assembled in the script below so
          address-harvesting bots reading the page source do not pick it up. -->
     <a class="btn" id="shareBtn" href="#share">Email Gary</a>
@@ -501,7 +502,9 @@ function select(c, quiet) {
     `<div class="prompts"><b>Pray for</b> the County Judge/Executive and fiscal court, the sheriff and first responders,
       the school superintendent${f.schools ? ` and the teachers and students of its ${num(f.schools)} public schools` : ''},
       and the pastors and churches of ${place}.</div>` +
-    (e && e.note ? `<p class="cnote">${escapeHtml(e.note)}</p>` : '');
+    (e && e.note ? `<p class="cnote">${escapeHtml(e.note)}</p>` : '') +
+    `<p class="ask"><a href="${mailHref(c.name)}" data-ask>Share a prayer request or praise for ${c.name} County</a></p>`;
+  setShareCounty(c.name);
   if (!quiet) postHeight();
 }
 
@@ -516,7 +519,7 @@ function linkRefs(text) {
 }
 function selectTheme(entry, quiet) {
   if (selected) { shapes.get(selected.fips).classList.remove('sel'); selected = null; }
-  atToday = entry === todayEntry; updateTodayBtn();
+  atToday = entry === todayEntry; updateTodayBtn(); setShareCounty(null);
   const [title, detail] = splitTheme(entry.note);
   const when = entry.date === TODAY ? 'We pray this way today' : entry.date < TODAY ? 'We prayed on ' + longDate(entry.date) : 'Coming up on ' + longDate(entry.date);
   $('info').innerHTML = `<h3>${escapeHtml(title)}</h3>` +
@@ -664,19 +667,34 @@ function scrollToEl(el) {
     el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 }
-/* Prayer request / praise: email to Gary until the Google Form is ready. */
-{
-  const addr = ['Gary.avers1580', 'gmail.com'].join('@');
-  const subject = 'Prayer request / praise from the Kentucky prayer map';
-  const body = 'Hi Gary,\n\nPlease pray for / I want to praise God for:\n\nOK to share? (just you / prayer team / congregation):\n\nThanks,\n';
-  const href = 'mailto:' + addr + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+/* Prayer request / praise: email to Gary until the Google Form is ready. The email names the county on screen
+   (today's, or the one tapped), so requests come in tied to the county we're praying for. */
+const GARY = ['Gary.avers1580', 'gmail.com'].join('@');   // assembled here so address-harvesting bots miss it
+let shareCounty = null;
+function mailHref(county) {
+  const place = county ? county + ' County' : 'Kentucky';
+  const subject = 'Prayer request / praise for ' + place;
+  const body = 'Hi Gary,\n\nFor ' + place + ', please pray for / I want to praise God for:\n\n' +
+    'OK to share? (just you / prayer team / congregation):\n\nThanks,\n';
+  return 'mailto:' + GARY + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+function setShareCounty(county) {
+  shareCounty = county;
+  const href = mailHref(county);
   $('shareBtn').href = href;
-  $('shareBtn').addEventListener('click', () => track('prayer_request_click', { method: 'email' }));
+  $('shareBtn').textContent = county ? 'Email Gary about ' + county + ' County' : 'Email Gary';
+  $('shareText').textContent = county
+    ? `Know of a need or a blessing in ${county} County? Send it to Gary. It goes only to him and is never posted here.`
+    : "Know of a need or a blessing in one of Kentucky's counties? Send it to Gary. It goes only to him and is never posted here.";
   // For computers with no mail app set up (the button then does nothing), show the address too.
-  $('shareAlt').innerHTML = 'Or write to <a href="' + href + '">' + addr + '</a>';
-  $('shareAlt').querySelector('a').addEventListener('click', () => track('prayer_request_click', { method: 'email_link' }));
+  $('shareAlt').innerHTML = 'Or write to <a href="' + href + '">' + GARY + '</a>';
   $('shareAlt').hidden = false;
 }
+setShareCounty(null);
+const askEvent = method => track('prayer_request_click', Object.assign({ method }, shareCounty ? { county: shareCounty } : {}));
+$('shareBtn').addEventListener('click', () => askEvent('email'));
+$('shareAlt').addEventListener('click', ev => { if (ev.target.closest('a')) askEvent('email_link'); });
+$('info').addEventListener('click', ev => { if (ev.target.closest('a[data-ask]')) askEvent('county_panel'); });
 $('guideBtn').addEventListener('click', e => { e.preventDefault(); scrollToEl($('how-we-pray')); track('how_we_pray'); });
 $('backTop').addEventListener('click', e => { e.preventDefault(); scrollToEl($('todayCard')); });
 
