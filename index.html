@@ -218,8 +218,11 @@
   .notice[hidden]{display:none}
   /* Footer runs the full width of the window (outside the 1040px column), with side padding that shrinks on phones. */
   html{overflow-x:clip}
-  footer{color:#8a90a3;font-size:.78rem;line-height:1.5;margin:28px calc(50% - 50vw) 0;padding:0 clamp(16px,4vw,48px);text-align:center}
+  footer{color:#8a90a3;font-size:.78rem;line-height:1.5;margin:28px calc(50% - 50vw) 0;padding:22px clamp(16px,4vw,48px) 0;
+    border-top:1px solid var(--rule);text-align:center}
   footer p{margin:8px 0 0}
+  footer hr{width:48px;margin:14px auto 0;border:0;border-top:1px solid var(--rule)}
+  footer hr+p{margin-top:12px}
   .about{color:var(--muted);font-size:.85rem;line-height:1.6}
   .about a{color:var(--navy)}
   .contact{font-style:normal;color:var(--muted);font-size:.88rem;line-height:1.5;margin-top:4px}
@@ -354,6 +357,7 @@
       <a href="https://trinityhill.org/pray" target="_top">trinityhill.org/pray</a>.
       Built and maintained for the church by Stephen Woodall, and hosted free on
       <a href="https://github.com/spwoodall/ky-prayer-map" target="_blank" rel="noopener">GitHub Pages</a>.</p>
+    <hr>
     <p>This page counts visits and taps with Google Analytics so the church can see how it's used. It doesn't ask for or
       store your name or contact details. &middot; Boundaries &amp; population: U.S. Census Bureau (2024 estimates). Poverty &amp; income: Census SAIPE 2023. Schools: NCES Common Core of Data 2022. County seats &amp; founding: Wikipedia.</p>
   </footer>
