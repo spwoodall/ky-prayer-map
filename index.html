@@ -217,12 +217,11 @@
   .notice{background:#fff6e0;border:1px solid #f1d58a;color:#6b5200;border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:18px}
   .notice[hidden]{display:none}
   footer{color:#8a90a3;font-size:.78rem;line-height:1.5;margin-top:28px;text-align:center}
-  footer p{margin:8px auto 0;max-width:640px}
+  footer p{margin:8px auto 0;max-width:760px}
   .about{color:var(--muted);font-size:.85rem;line-height:1.6}
   .about a{color:var(--navy)}
   .contact{font-style:normal;color:var(--muted);font-size:.88rem;line-height:1.5;margin-top:4px}
-  .contact a{color:inherit;text-decoration:none;white-space:nowrap}
-  @media (max-width:480px){ .contact .sep{display:none} .contact a{display:block} }
+  .contact a{color:inherit;text-decoration:none}
   .contact a:hover{color:var(--navy);text-decoration:underline}
   .foot-mark{display:inline-flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--navy);font:600 .9rem var(--head)}
   .foot-mark img{width:40px;height:40px;transition:transform .2s}
@@ -346,12 +345,16 @@
   <footer>
     <a class="foot-mark" href="https://trinityhill.org/" target="_top" title="Visit trinityhill.org"><img src="assets/favicon.svg" alt="" width="48" height="48"><span>Trinity Hill Methodist Church</span></a>
     <address class="contact">
-      <a href="https://maps.google.com/?q=3600+Tates+Creek+Road,+Lexington,+KY+40517" target="_blank" rel="noopener">3600 Tates Creek Road, Lexington, KY 40517</a>
-      <span class="sep">·</span> <a href="tel:+18592723456">859.272.3456</a>
+      <a href="https://maps.google.com/?q=3600+Tates+Creek+Road,+Lexington,+KY+40517" target="_blank" rel="noopener">3600 Tates Creek Road · Lexington, Kentucky 40517</a><br>
+      <a href="tel:+18592723456">859.272.3456</a> · <a href="https://trinityhill.org/" target="_top">trinityhill.org</a>
     </address>
-    <p class="about">A prayer ministry of Trinity Hill, maintained by Stephen Woodall. Visits are counted with Google Analytics;
-      no names or contact details are collected.</p>
-    <p>Sources: U.S. Census Bureau 2024 and SAIPE 2023, NCES 2022, Wikipedia.</p>
+    <p class="about">A prayer ministry of Trinity Hill Methodist Church, shared at
+      <a href="https://trinityhill.org/pray" target="_top">trinityhill.org/pray</a>.
+      Built and maintained for the church by Stephen Woodall, and hosted free on
+      <a href="https://github.com/spwoodall/ky-prayer-map" target="_blank" rel="noopener">GitHub Pages</a>.</p>
+    <p>This page counts visits and taps with Google Analytics so the church can see how it's used. It doesn't ask for or
+      store your name or contact details.</p>
+    <p>Boundaries &amp; population: U.S. Census Bureau (2024 estimates). Poverty &amp; income: Census SAIPE 2023. Schools: NCES Common Core of Data 2022. County seats &amp; founding: Wikipedia.</p>
   </footer>
 </div>
 
