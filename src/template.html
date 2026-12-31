@@ -183,7 +183,14 @@
   .verses cite::after{content:"";width:22px;height:1px;background:var(--navy);opacity:.6}
   @media (max-width:600px){ .guide{padding:0 0 24px;margin-top:40px} .guide-body{padding:0 16px}
     .guide .banner{margin-bottom:28px} .themes li{flex-direction:column;gap:2px} }
-  body.screen .guide-btn,body.screen .week-nav,body.screen .guide{display:none}
+  .share{margin:48px 0 0;padding:30px 28px;border:1px solid var(--rule);border-radius:18px;text-align:center}
+  .share h2{font:600 1.35rem/1.25 var(--head);color:var(--navy);margin:0}
+  .share p{margin:10px auto 0;max-width:56ch;color:#3b4056}
+  .share .btn{display:inline-block;margin-top:18px;padding:11px 24px;border-radius:999px;background:var(--today);color:#fff;
+    font:600 1rem var(--head);text-decoration:none}
+  .share .btn:hover,.share .btn:focus-visible{background:var(--today-edge)}
+  .share .alt{font-size:.85rem;color:var(--muted)} .share .alt a{color:var(--navy)}
+  body.screen .guide-btn,body.screen .week-nav,body.screen .guide,body.screen .share{display:none}
   .notice{background:#fff6e0;border:1px solid #f1d58a;color:#6b5200;border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:18px}
   .notice[hidden]{display:none}
   footer{color:#8a90a3;font-size:.78rem;margin-top:40px;text-align:center}
@@ -216,7 +223,7 @@
   if (window.GA_ON) {
     const s = document.createElement('script'); s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID; document.head.appendChild(s);
-    gtag('js', new Date()); gtag('config', GA_ID, { page_title: 'Kentucky Prayer Map' });
+    gtag('js', new Date()); gtag('config', GA_ID, { page_title: 'Kentucky Prayer Map', allow_google_signals: false, allow_ad_personalization_signals: false });
   }
 </script>
 </head>
@@ -272,6 +279,16 @@
     <div class="info" id="info"><span class="hint">Tap any county to learn about it and how to pray for it.</span></div>
   </div>
 
+  <section class="share" id="share" aria-labelledby="shareTitle">
+    <h2 id="shareTitle">Share a prayer request or praise</h2>
+    <p>Is God laying something on your heart for one of our counties, or for you? Send it to Gary,
+      who leads this prayer ministry. It goes only to him and is never shown on this page.</p>
+    <!-- Email for now; becomes the Google Form once it is approved. Address is assembled in the script below so
+         address-harvesting bots reading the page source do not pick it up. -->
+    <a class="btn" id="shareBtn" href="#share">Email Gary</a>
+    <p class="alt" id="shareAlt" hidden></p>
+  </section>
+
   <section class="guide" id="how-we-pray" aria-labelledby="guideTitle">
     <img class="banner" src="assets/praying.jpg" alt="Members of Trinity Hill gathered in a circle of chairs to pray together" width="1400" height="700">
     <div class="guide-body">
@@ -312,6 +329,8 @@
       <a href="https://trinityhill.org/pray" target="_top">trinityhill.org/pray</a>.
       Built and maintained for the church by Stephen Woodall, and hosted free on
       <a href="https://github.com/spwoodall/ky-prayer-map" target="_blank" rel="noopener">GitHub Pages</a>.</p>
+    <p>This page counts visits and taps with Google Analytics so the church can see how it's used. It doesn't ask for or
+      store your name or contact details.</p>
     <p>Boundaries &amp; population: U.S. Census Bureau (2024 estimates). Poverty &amp; income: Census SAIPE 2023. Schools: NCES Common Core of Data 2022. County seats &amp; founding: Wikipedia.</p>
   </footer>
 </div>
@@ -646,6 +665,19 @@ function scrollToEl(el) {
   } else {
     el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
+}
+/* Prayer request / praise: email to Gary until the Google Form is ready. */
+{
+  const addr = ['Gary.avers1580', 'gmail.com'].join('@');
+  const subject = 'Prayer request or praise (Kentucky prayer map)';
+  const body = 'Prayer request or praise:\n\n\nMay we share this? (just Gary / the prayer team / the congregation):\n\nName (optional):\n';
+  const href = 'mailto:' + addr + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  $('shareBtn').href = href;
+  $('shareBtn').addEventListener('click', () => track('prayer_request_click', { method: 'email' }));
+  // For computers with no mail app set up (the button then does nothing), show the address too.
+  $('shareAlt').innerHTML = 'Or write to <a href="' + href + '">' + addr + '</a>';
+  $('shareAlt').querySelector('a').addEventListener('click', () => track('prayer_request_click', { method: 'email_link' }));
+  $('shareAlt').hidden = false;
 }
 $('guideBtn').addEventListener('click', e => { e.preventDefault(); scrollToEl($('how-we-pray')); track('how_we_pray'); });
 $('backTop').addEventListener('click', e => { e.preventDefault(); scrollToEl($('todayCard')); });
