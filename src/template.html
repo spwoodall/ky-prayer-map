@@ -205,6 +205,20 @@
   body.screen .wrap{max-width:1600px}
   body.screen .recent,body.screen footer,body.screen .info{display:none}
 </style>
+<!-- Google Analytics: the church website's property, so the map shows up in the same reports.
+     Only the live page reports; local copies and ?date= / ?check previews don't. -->
+<script>
+  window.GA_ID = 'G-72W45EV3NM';
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  window.GA_ON = /(^|\.)(github\.io|trinityhill\.org|trinityhillmethodist\.org)$/.test(location.hostname)
+    && !/[?&](date|check)\b/.test(location.search);
+  if (window.GA_ON) {
+    const s = document.createElement('script'); s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID; document.head.appendChild(s);
+    gtag('js', new Date()); gtag('config', GA_ID, { page_title: 'Kentucky Prayer Map' });
+  }
+</script>
 </head>
 <body>
 <div class="wrap" id="top">
@@ -315,6 +329,8 @@ const KY = __KY_DATA__;
 const FACTS = __FACTS__;   // per-county facts, built by src/facts.py (sources in README)
 
 const params = new URLSearchParams(location.search);
+// Analytics events (no-op unless the live page; see <head>). Names show up under Reports → Engagement → Events.
+function track(name, detail) { if (window.GA_ON) gtag('event', name, detail || {}); }
 if (params.has('embed')) document.body.classList.add('embed');
 if (params.has('screen')) document.body.classList.add('screen');
 
@@ -424,8 +440,9 @@ KY.counties.forEach(c => {
   p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button');
   p.setAttribute('aria-label', c.name + ' County');
   const t = document.createElementNS(SVGNS, 'title'); t.textContent = c.name + ' County'; p.appendChild(t);
-  p.addEventListener('click', () => select(c));
-  p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(c); } });
+  const pick = () => { select(c); track('county_tap', { county: c.name, from: 'map' }); };
+  p.addEventListener('click', pick);
+  p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
   gC.appendChild(p); shapes.set(c.fips, p);
 });
 $('ghost').setAttribute('viewBox', `0 0 ${KY.w} ${KY.h}`);
@@ -590,13 +607,13 @@ function renderWeek() {
     if (c) {
       li.dataset.fips = c.county.fips; li.tabIndex = 0; li.setAttribute('role', 'button');
       li.setAttribute('aria-label', `${longDate(key)}: ${c.county.name} County`);
-      const go = () => select(c.county);
+      const go = () => { select(c.county); track('county_tap', { county: c.county.name, from: 'week' }); };
       li.addEventListener('click', go);
       li.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
     } else if (theme) {
       li.dataset.theme = '1'; li.tabIndex = 0; li.setAttribute('role', 'button');
       li.setAttribute('aria-label', `${longDate(key)}: ${splitTheme(theme.note)[0]}`);
-      const go = () => { selectTheme(theme); $('info').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+      const go = () => { selectTheme(theme); track('theme_tap', { theme: splitTheme(theme.note)[0] }); $('info').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
       li.addEventListener('click', go);
       li.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
     }
@@ -607,8 +624,8 @@ function renderWeek() {
   if (viewWeek === thisWeek) { const t = ol.querySelector('.is-today'); if (t && ol.scrollWidth > ol.clientWidth) { const lead = t.previousElementSibling || t; ol.scrollLeft = lead.offsetLeft - ol.offsetLeft; } }
   postHeight();
 }
-$('weekPrev').addEventListener('click', () => { viewWeek = addDays(viewWeek, -7); renderWeek(); });
-$('weekNext').addEventListener('click', () => { viewWeek = addDays(viewWeek, 7); renderWeek(); });
+$('weekPrev').addEventListener('click', () => { viewWeek = addDays(viewWeek, -7); renderWeek(); track('week_nav', { direction: 'earlier' }); });
+$('weekNext').addEventListener('click', () => { viewWeek = addDays(viewWeek, 7); renderWeek(); track('week_nav', { direction: 'later' }); });
 
 /* Today button: shows once you've paged to another week or tapped another county, and brings both back. */
 function updateTodayBtn() {
@@ -616,7 +633,7 @@ function updateTodayBtn() {
   $('todayBtn').hidden = viewWeek === weekStart(TODAY) && (atToday || !todayEntry);
 }
 $('todayBtn').addEventListener('click', () => {
-  viewWeek = weekStart(TODAY); renderWeek();
+  viewWeek = weekStart(TODAY); renderWeek(); track('today_button');
   if (todayEntry) todayEntry.county ? select(todayEntry.county) : selectTheme(todayEntry);
   $('weekPrev').focus();   // the Today button hides itself; keep keyboard focus in the week controls
 });
@@ -630,7 +647,7 @@ function scrollToEl(el) {
     el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 }
-$('guideBtn').addEventListener('click', e => { e.preventDefault(); scrollToEl($('how-we-pray')); });
+$('guideBtn').addEventListener('click', e => { e.preventDefault(); scrollToEl($('how-we-pray')); track('how_we_pray'); });
 $('backTop').addEventListener('click', e => { e.preventDefault(); scrollToEl($('todayCard')); });
 
 /* Lets the WordPress page size the iframe to fit (see README). */
