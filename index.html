@@ -216,8 +216,10 @@
   }
   .notice{background:#fff6e0;border:1px solid #f1d58a;color:#6b5200;border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:18px}
   .notice[hidden]{display:none}
-  footer{color:#8a90a3;font-size:.78rem;line-height:1.5;margin-top:28px;text-align:center}
-  footer p{margin:8px auto 0;max-width:760px}
+  /* Footer runs the full width of the window (outside the 1040px column), with side padding that shrinks on phones. */
+  html{overflow-x:clip}
+  footer{color:#8a90a3;font-size:.78rem;line-height:1.5;margin:28px calc(50% - 50vw) 0;padding:0 clamp(16px,4vw,48px);text-align:center}
+  footer p{margin:8px 0 0}
   .about{color:var(--muted);font-size:.85rem;line-height:1.6}
   .about a{color:var(--navy)}
   .contact{font-style:normal;color:var(--muted);font-size:.88rem;line-height:1.5;margin-top:4px}
@@ -353,8 +355,7 @@
       Built and maintained for the church by Stephen Woodall, and hosted free on
       <a href="https://github.com/spwoodall/ky-prayer-map" target="_blank" rel="noopener">GitHub Pages</a>.</p>
     <p>This page counts visits and taps with Google Analytics so the church can see how it's used. It doesn't ask for or
-      store your name or contact details.</p>
-    <p>Boundaries &amp; population: U.S. Census Bureau (2024 estimates). Poverty &amp; income: Census SAIPE 2023. Schools: NCES Common Core of Data 2022. County seats &amp; founding: Wikipedia.</p>
+      store your name or contact details. &middot; Boundaries &amp; population: U.S. Census Bureau (2024 estimates). Poverty &amp; income: Census SAIPE 2023. Schools: NCES Common Core of Data 2022. County seats &amp; founding: Wikipedia.</p>
   </footer>
 </div>
 
