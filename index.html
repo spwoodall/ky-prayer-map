@@ -116,7 +116,6 @@
     font-size:1.2rem;line-height:1;cursor:pointer}
   .week-nav button:disabled{opacity:.35;cursor:default}
   .week-nav .today-btn{width:auto;padding:0 14px;border-radius:16px;font:600 .85rem var(--head);color:var(--today-text);border-color:var(--today-halo)}
-  .week-nav .today-btn[hidden]{display:none}
   .days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
   .day{position:relative;text-align:center;padding:0 4px;min-width:0}
   .day::before{content:"";position:absolute;top:31px;left:0;right:0;height:2px;background:var(--rule)}
@@ -254,7 +253,7 @@
     <div class="week-head">
       <h2 id="weekTitle">This week</h2>
       <div class="week-nav">
-        <button type="button" class="today-btn" id="todayBtn" hidden>Today</button>
+        <button type="button" class="today-btn" id="todayBtn" disabled>Today</button>
         <button type="button" id="weekPrev" aria-label="Previous week">‹</button>
         <button type="button" id="weekNext" aria-label="Next week">›</button>
       </div>
@@ -646,15 +645,15 @@ function renderWeek() {
 $('weekPrev').addEventListener('click', () => { viewWeek = addDays(viewWeek, -7); renderWeek(); track('week_nav', { direction: 'earlier' }); });
 $('weekNext').addEventListener('click', () => { viewWeek = addDays(viewWeek, 7); renderWeek(); track('week_nav', { direction: 'later' }); });
 
-/* Today button: shows once you've paged to another week or tapped another county, and brings both back. */
+/* Today button: turns on once you've paged to another week or tapped another county, and brings both back. */
 function updateTodayBtn() {
   if (viewWeek === null) return;
-  $('todayBtn').hidden = viewWeek === weekStart(TODAY) && (atToday || !todayEntry);
+  $('todayBtn').disabled = viewWeek === weekStart(TODAY) && (atToday || !todayEntry);
 }
 $('todayBtn').addEventListener('click', () => {
   viewWeek = weekStart(TODAY); renderWeek(); track('today_button');
   if (todayEntry) todayEntry.county ? select(todayEntry.county) : selectTheme(todayEntry);
-  $('weekPrev').focus();   // the Today button hides itself; keep keyboard focus in the week controls
+  $('weekPrev').focus();   // the Today button disables itself, which drops focus; keep it in the week controls
 });
 
 /* In-page links. Inside the WordPress iframe the frame is as tall as the page and never scrolls itself,
