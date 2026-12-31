@@ -182,13 +182,13 @@
   .verses cite::after{content:"";width:22px;height:1px;background:var(--navy);opacity:.6}
   @media (max-width:600px){ .guide{padding:0 0 24px;margin-top:40px} .guide-body{padding:0 16px}
     .guide .banner{margin-bottom:28px} .themes li{flex-direction:column;gap:2px} }
-  .share{margin:48px 0 0;padding:30px 28px;border:1px solid var(--rule);border-radius:18px;text-align:center}
+  .share{margin:36px 0 0;padding:22px 24px;border:1px solid var(--rule);border-radius:18px;text-align:center}
   .share h2{font:600 1.35rem/1.25 var(--head);color:var(--navy);margin:0}
-  .share p{margin:10px auto 0;max-width:56ch;color:#3b4056}
-  .share .btn{display:inline-block;margin-top:18px;padding:11px 24px;border-radius:999px;background:var(--today);color:#fff;
+  .share p{margin:6px auto 0;max-width:56ch;color:#3b4056}
+  .share .btn{display:inline-block;margin-top:14px;padding:10px 24px;border-radius:999px;background:var(--today);color:#fff;
     font:600 1rem var(--head);text-decoration:none}
   .share .btn:hover,.share .btn:focus-visible{background:var(--today-edge)}
-  .share .alt{font-size:.85rem;color:var(--muted)} .share .alt a{color:var(--navy)}
+  .share .alt{margin-top:8px;font-size:.85rem;color:var(--muted)} .share .alt a{color:var(--navy)}
   body.screen .guide-btn,body.screen .week-nav,body.screen .guide,body.screen .share{display:none}
   .notice{background:#fff6e0;border:1px solid #f1d58a;color:#6b5200;border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:18px}
   .notice[hidden]{display:none}
@@ -280,8 +280,7 @@
 
   <section class="share" id="share" aria-labelledby="shareTitle">
     <h2 id="shareTitle">Share a prayer request or praise</h2>
-    <p>Is God laying something on your heart for one of our counties, or for you? Send it to Gary,
-      who leads this prayer ministry. It goes only to him and is never shown on this page.</p>
+    <p>Have a prayer request or a praise? Send it to Gary. It goes only to him and is never posted here.</p>
     <!-- Email for now; becomes the Google Form once it is approved. Address is assembled in the script below so
          address-harvesting bots reading the page source do not pick it up. -->
     <a class="btn" id="shareBtn" href="#share">Email Gary</a>
@@ -668,8 +667,8 @@ function scrollToEl(el) {
 /* Prayer request / praise: email to Gary until the Google Form is ready. */
 {
   const addr = ['Gary.avers1580', 'gmail.com'].join('@');
-  const subject = 'Prayer request or praise (Kentucky prayer map)';
-  const body = 'Prayer request or praise:\n\n\nMay we share this? (just Gary / the prayer team / the congregation):\n\nName (optional):\n';
+  const subject = 'Prayer request / praise from the Kentucky prayer map';
+  const body = 'Hi Gary,\n\nPlease pray for / I want to praise God for:\n\nOK to share? (just you / prayer team / congregation):\n\nThanks,\n';
   const href = 'mailto:' + addr + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   $('shareBtn').href = href;
   $('shareBtn').addEventListener('click', () => track('prayer_request_click', { method: 'email' }));
