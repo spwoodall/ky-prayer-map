@@ -109,12 +109,14 @@
   .guide-btn:hover,.guide-btn:focus-visible{text-decoration-color:var(--today-text);outline:none}
 
   .week{margin:26px 0 6px}
-  .week-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .week-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
   .week h2{font:600 .78rem var(--head);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0}
   .week-nav{display:flex;gap:6px}
   .week-nav button{width:32px;height:32px;border-radius:50%;border:1px solid var(--rule);background:#fff;color:var(--navy);
     font-size:1.2rem;line-height:1;cursor:pointer}
   .week-nav button:disabled{opacity:.35;cursor:default}
+  .week-nav .today-btn{width:auto;padding:0 14px;border-radius:16px;font:600 .85rem var(--head);color:var(--today-text);border-color:var(--today-halo)}
+  .week-nav .today-btn[hidden]{display:none}
   .days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
   .day{position:relative;text-align:center;padding:0 4px;min-width:0}
   .day::before{content:"";position:absolute;top:31px;left:0;right:0;height:2px;background:var(--rule)}
@@ -231,6 +233,7 @@
     <div class="week-head">
       <h2 id="weekTitle">This week</h2>
       <div class="week-nav">
+        <button type="button" class="today-btn" id="todayBtn" hidden>Today</button>
         <button type="button" id="weekPrev" aria-label="Previous week">‹</button>
         <button type="button" id="weekNext" aria-label="Next week">›</button>
       </div>
@@ -432,6 +435,8 @@ outline.setAttribute('d', KY.state); outline.setAttribute('class', 'state');
 svg.append(gC, outline, gL);
 
 let soonEnd = '', lastByFips = new Map(), upcomingByFips = new Map(), selected = null, allEntries = [], viewWeek = null;
+// what today's entry is (a county or a theme day) and whether the page is showing it, for the Today button
+let todayEntry = null, atToday = true;
 
 function label(c, text) {
   const t = document.createElementNS(SVGNS, 'text');
@@ -445,6 +450,7 @@ function raise(c) { gC.appendChild(shapes.get(c.fips)); }   // last drawn = on t
 function select(c, quiet) {
   if (selected) shapes.get(selected.fips).classList.remove('sel');
   selected = c; shapes.get(c.fips).classList.add('sel'); raise(c);
+  atToday = !!(todayEntry && todayEntry.county && todayEntry.county.fips === c.fips); updateTodayBtn();
   const e = lastByFips.get(c.fips), f = FACTS[c.fips] || {}, soon = upcomingByFips.get(c.fips);
   const when = !e ? (soon ? `<p class="when ahead">${soon.date <= soonEnd ? 'Coming up on' : 'Scheduled for'} ${longDate(soon.date)}.</p>` : '<p class="when ahead">Still ahead of us.</p>')
     : e.date === TODAY ? '<p class="when">We pray for this county today.</p>'
@@ -476,6 +482,7 @@ function linkRefs(text) {
 }
 function selectTheme(entry, quiet) {
   if (selected) { shapes.get(selected.fips).classList.remove('sel'); selected = null; }
+  atToday = entry === todayEntry; updateTodayBtn();
   const [title, detail] = splitTheme(entry.note);
   const when = entry.date === TODAY ? 'We pray this way today' : entry.date < TODAY ? 'We prayed on ' + longDate(entry.date) : 'Coming up on ' + longDate(entry.date);
   $('info').innerHTML = `<h3>${escapeHtml(title)}</h3>` +
@@ -513,6 +520,7 @@ function render({ entries, problems }, src) {
   gL.textContent = '';
   lastByFips.forEach((e, fips) => shapes.get(fips).classList.add(e.date === TODAY ? 'today' : 'prayed'));
   todayCounties.forEach(e => { label(e.county, e.county.name); raise(e.county); });
+  todayEntry = todayCounties[0] || todayThemes[0] || null;
   if (todayCounties.length) select(todayCounties[0].county, true);
   else if (todayThemes.length) selectTheme(todayThemes[0], true);
 
@@ -595,11 +603,23 @@ function renderWeek() {
     ol.appendChild(li);
   }
   $('weekBox').hidden = false;
+  updateTodayBtn();
   if (viewWeek === thisWeek) { const t = ol.querySelector('.is-today'); if (t && ol.scrollWidth > ol.clientWidth) { const lead = t.previousElementSibling || t; ol.scrollLeft = lead.offsetLeft - ol.offsetLeft; } }
   postHeight();
 }
 $('weekPrev').addEventListener('click', () => { viewWeek = addDays(viewWeek, -7); renderWeek(); });
 $('weekNext').addEventListener('click', () => { viewWeek = addDays(viewWeek, 7); renderWeek(); });
+
+/* Today button: shows once you've paged to another week or tapped another county, and brings both back. */
+function updateTodayBtn() {
+  if (viewWeek === null) return;
+  $('todayBtn').hidden = viewWeek === weekStart(TODAY) && (atToday || !todayEntry);
+}
+$('todayBtn').addEventListener('click', () => {
+  viewWeek = weekStart(TODAY); renderWeek();
+  if (todayEntry) todayEntry.county ? select(todayEntry.county) : selectTheme(todayEntry);
+  $('weekPrev').focus();   // the Today button hides itself; keep keyboard focus in the week controls
+});
 
 /* In-page links. Inside the WordPress iframe the frame is as tall as the page and never scrolls itself,
    so ask the parent page to scroll to the spot instead (see the embed snippet in README). */
