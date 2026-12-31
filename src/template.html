@@ -191,6 +191,29 @@
   .share .btn:hover,.share .btn:focus-visible{background:var(--today-edge)}
   .share .alt{margin-top:8px;font-size:.85rem;color:var(--muted)} .share .alt a{color:var(--navy)}
   body.screen .guide-btn,body.screen .week-nav,body.screen .guide,body.screen .share{display:none}
+  .week-nav .print-btn{width:auto;padding:0 12px;border-radius:16px;font:600 .85rem var(--head)}
+  /* Print / Save as PDF: Gary's weekly sheet (landscape). Page 1 = week table + Guides + Objects, page 2 = map. */
+  #printSheet{display:none}
+  @media print{
+    @page{size:letter landscape;margin:.4in .5in}
+    body{background:#fff}
+    body>.wrap{display:none!important}
+    #printSheet{display:block;font:11pt/1.3 Arial,Helvetica,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #printSheet h1{font:bold 22pt Arial,Helvetica,sans-serif;text-align:center;text-decoration:underline;margin:0 0 12pt}
+    #printSheet table{width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000}
+    #printSheet th{background:#d9d9d9;font:10pt Arial,Helvetica,sans-serif;border:1px solid #000;padding:3pt}
+    #printSheet td{border:1px solid #000;padding:6pt 3pt;text-align:center;vertical-align:middle;font-size:17pt;line-height:1.15}
+    #printSheet td.wk{font-size:9pt;font-weight:bold;width:12%}
+    #printSheet td.sm{font-size:13pt} #printSheet td.th{font-size:13pt;overflow-wrap:anywhere}
+    #printSheet .guides{margin:12pt 0 0}
+    #printSheet .guides div{margin:0}
+    #printSheet .i1{padding-left:.3in} #printSheet .i2{padding-left:.6in} #printSheet .i3{padding-left:.9in}
+    #printSheet .hd{margin-top:6pt}
+    #printSheet .map-page{break-before:page;page-break-before:always;position:relative}
+    #printSheet .map-page svg{display:block;width:100%;height:6.3in}
+    #printSheet .legend{display:grid;grid-template-columns:repeat(2,max-content);grid-auto-flow:column;justify-content:center;column-gap:1in;row-gap:2pt;margin:4pt auto 0;font:bold 14pt Arial,Helvetica,sans-serif}
+    #printSheet .src{position:absolute;right:0;bottom:-14pt;font-size:8pt;color:#555}
+  }
   .notice{background:#fff6e0;border:1px solid #f1d58a;color:#6b5200;border-radius:8px;padding:8px 12px;font-size:.88rem;margin-bottom:18px}
   .notice[hidden]{display:none}
   footer{color:#8a90a3;font-size:.78rem;margin-top:40px;text-align:center}
@@ -254,6 +277,7 @@
     <div class="week-head">
       <h2 id="weekTitle">This week</h2>
       <div class="week-nav">
+        <button type="button" class="print-btn" id="printBtn" title="Print this week, or save it as a PDF">Print</button>
         <button type="button" class="today-btn" id="todayBtn" disabled>Today</button>
         <button type="button" id="weekPrev" aria-label="Previous week">‹</button>
         <button type="button" id="weekNext" aria-label="Next week">›</button>
@@ -333,6 +357,9 @@
     <p>Boundaries &amp; population: U.S. Census Bureau (2024 estimates). Poverty &amp; income: Census SAIPE 2023. Schools: NCES Common Core of Data 2022. County seats &amp; founding: Wikipedia.</p>
   </footer>
 </div>
+
+<!-- Filled in by the Print button (and Ctrl/Cmd+P) with the week on screen. -->
+<div id="printSheet" aria-hidden="true"></div>
 
 <script>
 /* ================= SETTINGS: the only part anyone should need to edit =================
@@ -646,6 +673,48 @@ function renderWeek() {
 }
 $('weekPrev').addEventListener('click', () => { viewWeek = addDays(viewWeek, -7); renderWeek(); track('week_nav', { direction: 'earlier' }); });
 $('weekNext').addEventListener('click', () => { viewWeek = addDays(viewWeek, 7); renderWeek(); track('week_nav', { direction: 'later' }); });
+
+/* ---------- Print / Save as PDF: the week on screen, laid out like Gary's weekly sheet ---------- */
+const PRINT_COLORS = ['#e8559b', '#59c46a', '#f0c419', '#3f8fe0', '#6fd0ef', '#9a7ad6', '#f08c3a'];
+const PRINT_GUIDES = [
+  [0, 'Revival:', 'hd'], [2, 'Psalm 85:6'],
+  [1, 'Repentance that leads to salvation for elected officials'],
+  [1, 'That the Word of God would be proclaimed with boldness'], [2, 'Acts 4:29, 30'],
+  [1, 'That the believers would exhibit the love of Christ so that all would know that they belong to Christ'], [2, 'John 13:34, 35'],
+  [1, 'That the believers would all be united in Jesus'], [2, 'John 17:21'],
+  [1, 'Proverbs 29:18'], [2, 'Where there is no prophetic vision the people cast off restraint…'],
+  [3, 'Pray that God will raise up prophets among the several counties in Kentucky.'],
+  [1, 'Psalm 2:8'], [2, 'Ask of Me and I will make the nations (counties) your heritage, and the ends of the earth (state) your possession.'],
+  [1, 'Psalm 94:16'], [2, 'Who rises up for Me against the wicked? Who stands up for Me against evildoers?'],
+  [3, 'Ask God to raise up men who will stand up for Him no matter the cost in each of these counties.'],
+  [1, 'Ezekiel 22:30'], [2, 'And I sought for a man among them who should build up the wall and stand in the breach before Me for the land (county), that I should not destroy it, but I found none.'],
+  [3, 'Ask God to raise up men who will build up the wall and stand in the breach before Him.'],
+];
+function buildPrint(week) {
+  const md = k => fmtDate(k, { month: 'long', day: 'numeric' });
+  const days = [...Array(7)].map((_, i) => {
+    const key = addDays(week, i), rows = allEntries.filter(e => e.date === key);
+    return { key, c: rows.find(r => r.county), theme: rows.find(r => !r.county) };
+  });
+  const cell = d => d.c ? escapeHtml(d.c.county.name)
+    : d.theme ? (([t, detail]) => escapeHtml(t) + ':' + (detail ? '<br>' + detail.split(/\s*(?:,|;|\band\b|&)\s*/).filter(Boolean).map(escapeHtml).join('<br>') : ''))(splitTheme(d.theme.note))
+    : '';
+  const names = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+  const counties = days.filter(d => d.c).map(d => d.c.county);
+  const color = new Map(counties.map((c, i) => [c.fips, PRINT_COLORS[i % PRINT_COLORS.length]]));
+  const paths = KY.counties.map(c => `<path d="${c.d}" fill="${color.get(c.fips) || '#fff'}" stroke="#3a3f4b" stroke-width="1"/>`).join('');
+  $('printSheet').innerHTML =
+    `<section><h1>Pray for Kentucky County by County</h1>
+      <table><tr><th style="width:12%">Week</th>${names.map(n => `<th>${n}</th>`).join('')}</tr>
+      <tr><td class="wk">${md(week)} -<br>${md(addDays(week, 6))}</td>${days.map(d => `<td${d.theme && !d.c ? ' class="th"' : d.c && d.c.county.name.length > 9 ? ' class="sm"' : ''}>${cell(d)}</td>`).join('')}</tr></table>
+      <div class="guides"><div>Guides:</div>${PRINT_GUIDES.map(([lvl, t]) => `<div class="i${Math.max(lvl, 1)}">${escapeHtml(t)}</div>`).join('')}
+      <div class="hd">Objects:</div><div class="i1">Elected officials</div><div class="i1">Youth/Schools</div><div class="i1">Churches/Leaders</div></div></section>
+    <section class="map-page"><svg viewBox="0 0 ${KY.w} ${KY.h}" preserveAspectRatio="xMidYMid meet">${paths}</svg>
+      <div class="legend" style="grid-template-rows:repeat(${Math.ceil(counties.length / 2) || 1},auto)">${counties.map(c => `<div style="color:${color.get(c.fips)}">${escapeHtml(c.name)} County</div>`).join('')}</div>
+      <div class="src">trinityhill.org/pray</div></section>`;
+}
+window.addEventListener('beforeprint', () => { if (viewWeek !== null) buildPrint(viewWeek); });
+$('printBtn').addEventListener('click', () => { buildPrint(viewWeek); track('print_week', { week: viewWeek }); window.print(); });
 
 /* Today button: turns on once you've paged to another week or tapped another county, and brings both back. */
 function updateTodayBtn() {
